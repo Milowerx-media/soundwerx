@@ -4,13 +4,14 @@ A recording studio that runs in your web browser. It mixes the multitrack layout
 
 ## Features
 
-- **Multitrack recording** from your microphone, with record arm, mute, solo, volume and pan on every track
+- **Multitrack recording** from your microphone, in stereo when your mic supports it, with record arm, mute, solo, volume and pan on every track
 - **Loop recording with takes**: record over a cycle area and pick the best take for each part
 - **Waveform editor**: cut, copy, paste, trim, fade, normalize, reverse, split, plus a spectral view
 - **Clean-up tools**: noise reduction and hum removal
 - **Voice effects**: speed up or slow down (with or without changing pitch), pitch shift, auto-tune, and live voice characters such as robot, telephone and chipmunk
 - **Plugins on every track**: EQ, opto compressor (LA-2A style), limiter, digital delay, reverb, distortion, chorus and more, plus your own plugins written in JavaScript
 - **Playable keyboard** with piano, electric piano, organ, synth and other sounds; play it with touch, mouse, your computer keyboard or a USB MIDI keyboard
+- **My sounds**: record your voice (or use any clip) and play it on the keyboard as an instrument, looping while you hold a key
 - **Piano roll** to fix, move, add and delete recorded notes
 - **Video window** for recording voiceover against a video
 - **Markers** that export each section as its own WAV file
