@@ -10,9 +10,10 @@ A recording studio that runs in your web browser. It mixes the multitrack layout
 - **Clean-up tools**: noise reduction and hum removal
 - **Voice effects**: speed up or slow down (with or without changing pitch), pitch shift, auto-tune, and live voice characters such as robot, telephone and chipmunk
 - **Plugins on every track**: EQ, opto compressor (LA-2A style), limiter, digital delay, reverb, distortion, chorus and more, plus your own plugins written in JavaScript
-- **Playable keyboard** with piano, electric piano, organ, synth and other sounds; play it with touch, mouse, your computer keyboard or a USB MIDI keyboard
+- **Playable keyboard** with 54 sounds (pianos, organs, synths, pads, choirs, winds, strings, brass, mallets, bells and a drum kit); play it with touch, mouse, your computer keyboard or a USB MIDI keyboard
 - **My sounds**: record your voice (or use any clip) and play it on the keyboard as an instrument, looping while you hold a key
 - **Piano roll** to fix, move, add and delete recorded notes
+- **Guide me**: type what you want to do and get step-by-step help that points at the right buttons
 - **Video window** for recording voiceover against a video
 - **Markers** that export each section as its own WAV file
 - **Projects** that save to a single .zip file, plus automatic saving in your browser

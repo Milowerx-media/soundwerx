@@ -21,6 +21,7 @@
    LAYOUT: transport on top, arrange in the middle, tabbed lower zone; stacks on phones */
 :root{color-scheme:dark;--bg:#151618;--pan:#212327;--pan2:#2a2d32;--lane:#1b1d20;--line:#33363c;--ink:#ececee;--mut:#9da0a8;--acc:#4b8df8;--rec:#ff453a;--cyc:#e9c046;--hw:210px}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -152,6 +153,17 @@ td input{width:100%;background:#0d0e10;border:1px solid var(--line);border-radiu
 .wk.big span{font-size:16px;bottom:30px;color:#3c3e43}.wk.big .kl{font-size:15px;bottom:8px}.wk span{position:absolute;bottom:24px;left:0;right:0;text-align:center;font-size:13px;color:#55575c;font-weight:600}
 .kl{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:13px;font-style:normal;color:#8a8b90}.bk .kl{color:#a9abb2}
 .b.recb.on{background:var(--rec);border-color:var(--rec);color:#fff}
+#lowToggle{margin-left:auto}.tabx{border:0;background:transparent;color:var(--mut);padding:8px 12px;border-radius:8px;cursor:pointer;min-height:40px;white-space:nowrap;flex:none}.tabx:hover{color:var(--ink);background:var(--pan2)}
+.low.collapsed{height:auto!important;grid-template-rows:auto}.low.collapsed .pane{display:none!important}.low.collapsed .tabs button[aria-selected=true]{background:transparent;color:var(--mut)}
+.tbb.act{background:var(--acc);border-color:var(--acc);color:#fff}
+.help{position:fixed;right:16px;bottom:16px;z-index:70;width:min(380px,calc(100vw - 32px));max-height:min(620px,80dvh);display:flex;flex-direction:column;gap:8px;background:#26282d;border:1px solid #3b3e45;border-radius:12px;padding:12px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.help[hidden]{display:none}.hh{display:flex;align-items:center;justify-content:space-between}.hh b{font-size:16px}.help .txt{width:100%;min-height:40px;font-size:15px}
+#helpBody{overflow:auto}#helpBody>.bar{position:sticky;bottom:0;background:#26282d;padding-top:8px;margin:8px 0 0}.hlist{display:grid;gap:6px}.hitem{text-align:left;border:1px solid var(--line);background:var(--pan2);border-radius:8px;padding:9px 10px;cursor:pointer;font-size:14px}.hitem:hover,.hitem:focus-visible{border-color:var(--acc)}
+.ht{margin:10px 0 6px;font-size:15px}.hsteps{margin:0;padding-left:22px;display:grid;gap:8px}.hsteps li{font-size:14px;color:#c9cbd1}.hsteps li span{display:block}.hsteps li .b{margin-top:4px}
+.hsteps li.now{color:var(--ink);font-weight:600}.hsteps li.done{color:#7d8088;text-decoration:line-through}
+.hl{outline:3px solid var(--cyc)!important;outline-offset:2px;animation:hlp 0.8s ease-in-out 3}@keyframes hlp{50%{outline-color:transparent}}
+@media(prefers-reduced-motion:reduce){.hl{animation:none}}
+@media(max-width:700px){.help{left:8px;right:8px;bottom:8px;width:auto}}
 @media(max-width:700px){
  body{overflow:auto}.app{height:auto;grid-template-rows:auto auto auto auto 320px auto}.mb-right .txt{width:120px}:root{--hw:138px}
  .low,.low.tall{height:auto;min-height:440px}#p-roll .roll{flex:none;height:380px}.lcd b{font-size:20px}#msg{width:100%;margin:0}
@@ -206,6 +218,7 @@ td input{width:100%;background:#0d0e10;border:1px solid var(--line);border-radiu
   <button role="tab" data-tab="mk" aria-selected="false">Markers</button>
   <button role="tab" data-tab="kb" aria-selected="false">Keyboard</button>
   <button role="tab" data-tab="roll" aria-selected="false">Piano Roll</button>
+  <button class="tabx" id="lowToggle" title="Hide or show this bottom panel">Hide panel ▾</button>
  </nav>
  <div class="pane" id="p-edit">
   <div class="bar"><span class="lbl">Edit</span>
@@ -276,7 +289,9 @@ td input{width:100%;background:#0d0e10;border:1px solid var(--line);border-radiu
   <p class="info">Each marker starts a region that runs to the next marker; the last one runs to the end of the session. Export renders each region as its own WAV named after its marker, for example one file per line of dialogue.</p>
  </div>
  <div class="pane" id="p-kb" hidden>
-  <div class="bar"><span class="lbl">Sound</span><select class="sel" id="kbPre" aria-label="Instrument sound"></select>
+  <div class="bar" id="smpBar"><span class="lbl" style="font-size:13px;color:var(--ink)">Play your own voice or sound on the keys:</span><button class="b recb" id="smpRec" title="Record your voice or any sound and play it on the keys">● Record a sound</button><button class="b" id="smpClip" title="Turn the selected clip, or the part you selected in the Editor, into a keyboard sound">Use selected clip</button>
+   <span class="smpOnly sep" hidden></span><button class="b sm smpOnly" id="smpLoop" hidden title="Loop the sound for as long as you hold a key">Loop while held</button><span class="smpOnly lbl" hidden>Tune</span><button class="b sm smpOnly" id="smpTd" hidden aria-label="Tune down a semitone">−</button><output class="smpOnly" id="smpRoot" hidden></output><button class="b sm smpOnly" id="smpTu" hidden aria-label="Tune up a semitone">+</button><button class="b sm smpOnly" id="smpDel" hidden>Delete sound</button></div>
+    <div class="bar"><span class="lbl">Sound</span><select class="sel" id="kbPre" aria-label="Instrument sound"></select>
    <label class="ck">Volume <input type="range" id="kbVol" min="-30" max="6" step="0.5" value="0" style="width:84px"></label>
    <label class="ck">Brightness <input type="range" id="kbBr" min="0" max="1" step="0.01" value="0.5" style="width:84px"></label>
    <label class="ck">Attack <input type="range" id="kbAt" min="0" max="2000" step="1" value="0" style="width:84px"><output id="kbAtO"></output></label>
@@ -290,8 +305,6 @@ td input{width:100%;background:#0d0e10;border:1px solid var(--line);border-radiu
   <div class="bar"><span class="lbl">Track</span><select class="sel" id="kbTrk" aria-label="Track to play through and record to"></select>
    <button class="b sm recb" id="kbRecB">● Record keyboard</button><span class="sep"></span>
    <label class="ck"><input type="checkbox" id="kbType" checked> Computer keys play notes</label><span class="info" id="kbMidi">MIDI keyboard: checking…</span></div>
-  <div class="bar" id="smpBar"><span class="lbl">My sounds</span><button class="b sm recb" id="smpRec" title="Record your voice or any sound and play it on the keys">● Record a sound</button><button class="b sm" id="smpClip" title="Turn the selected clip, or the part you selected in the Editor, into a keyboard sound">Use selected clip</button>
-   <span class="smpOnly sep" hidden></span><button class="b sm smpOnly" id="smpLoop" hidden title="Loop the sound for as long as you hold a key">Loop while held</button><span class="smpOnly lbl" hidden>Tune</span><button class="b sm smpOnly" id="smpTd" hidden aria-label="Tune down a semitone">−</button><output class="smpOnly" id="smpRoot" hidden></output><button class="b sm smpOnly" id="smpTu" hidden aria-label="Tune up a semitone">+</button><button class="b sm smpOnly" id="smpDel" hidden>Delete sound</button></div>
   <div class="bar" id="kbClipBar" hidden><span class="lbl">Selected keyboard clip</span><button class="b sm on" id="kbEdit">Edit notes</button><button class="b sm" id="kbRer">Re-render with current sound</button><button class="b sm" data-q="16">Quantize 1/16</button><button class="b sm" data-q="8">Quantize 1/8</button></div>
   <div class="kbwrap" id="kbWrap"><div class="kbbar" id="kbBar">Pinch here or on the keys to resize · drag here to scroll</div><div class="kbkeys" id="kbKeys"></div></div>
   <p class="info" style="margin:0">Click or touch the keys (lower on a key plays louder). With computer keys on, the Z to M and Q to I rows play two octaves, ← → change octave, and holding Tab sustains. Turn it off to use the letter shortcuts again. You hear the keyboard through the chosen track's plugins.</p>
@@ -313,6 +326,7 @@ td input{width:100%;background:#0d0e10;border:1px solid var(--line);border-radiu
 </section>
 </div>
 <div class="busy" id="busy" role="status" aria-live="polite" hidden><span id="busyTxt">Working…</span><div class="bb"><i id="busyBar"></i></div><span id="busyPct"></span></div>
+<div class="help" id="help" hidden role="dialog" aria-label="Guide"><div class="hh"><b>Guide me</b><button class="b sm" id="helpX" aria-label="Close guide">×</button></div><input id="helpQ" class="txt" placeholder="What do you want to do? e.g. play my voice on the keyboard" aria-label="What do you want to do?"><div id="helpBody"></div></div>
 <div class="menu" id="menu" role="menu" hidden></div>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h2 id="mTitle"></h2><div id="mBody"></div><input id="mInput" class="txt" hidden aria-label="Value"><div class="mbtn"><button class="b" id="mCancel">Cancel</button><button class="b on" id="mOk">OK</button></div></div></div>
 <div class="vidp" id="vidp" hidden><div class="vh" id="vh"><b id="vname">Video</b><label class="ck">Offset <input id="voff" class="num" type="number" step="0.01" value="0" style="width:72px"> s</label><button class="b sm" id="vclose" aria-label="Close video">×</button></div><video id="vid" muted playsinline></video></div>
@@ -1197,8 +1211,8 @@ $('#bAddT').onclick=()=>run('newtrack');$('#bZo').onclick=()=>run('zout');$('#bZ
 $('#projIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openProject(f)};
 $('#pname').onchange=()=>dirty=true;
 $$('[data-op]').forEach(b=>b.onclick=()=>op(b.dataset.op));
-function tab(n){$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===n));$$('.pane').forEach(p=>p.hidden=p.id!=='p-'+n);if(n!=='kb'&&typeof kbPanic==='function')kbPanic();if(n!=='voice'&&typeof stopLiveLoop==='function')stopLiveLoop();if(n==='edit')drawEditor();if(n==='mk')renderMarkers();$('.low').classList.toggle('tall',n==='kb'||n==='roll');if(n==='kb')openKb();if(n==='roll')openRoll();try{localStorage.setItem('studio.tab',n)}catch{}}
-$('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.tab)};
+function tab(n){if(n!=='kb')lastTab=n;$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===n));$$('.pane').forEach(p=>p.hidden=p.id!=='p-'+n);if(n!=='kb'&&typeof kbPanic==='function')kbPanic();if(n!=='voice'&&typeof stopLiveLoop==='function')stopLiveLoop();if(n==='edit')drawEditor();if(n==='mk')renderMarkers();$('.low').classList.toggle('tall',n==='kb'||n==='roll');if(n==='kb')openKb();if(n==='roll')openRoll();try{localStorage.setItem('studio.tab',n)}catch{}}
+$('.tabs').onclick=e=>{const b=e.target.closest('button[data-tab]');if(!b)return;lowCollapse(false);tab(b.dataset.tab)};
 /* ---------- progress bar ---------- */
 let busyN=0,busyTimer=0;
 function busySet(f,label){const b=$('#busyBar');if(label)$('#busyTxt').textContent=label;if(f==null){b.classList.add('ind');b.style.width='';$('#busyPct').textContent=''}else{const v=clamp(f,0,1);b.classList.remove('ind');b.style.width=Math.round(v*100)+'%';$('#busyPct').textContent=Math.round(v*100)+'%'}}
@@ -1241,13 +1255,13 @@ function noiseBuf(c){let b=nzCache.get(c);if(!b){b=c.createBuffer(1,Math.round(c
 function organWave(c){let w=pwCache.get(c);if(!w){const re=new Float32Array(17),im=new Float32Array(17);[[1,0.8],[2,1],[3,0.65],[4,0.55],[6,0.35],[8,0.3],[10,0.12],[12,0.15],[16,0.1]].forEach(([h,a])=>im[h]=a);w=c.createPeriodicWave(re,im);pwCache.set(c,w)}return w}
 const holdAt=(p,t)=>{if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);else p.cancelScheduledValues(t)};
 const stopAll=(os,t)=>os.forEach(o=>{try{o.stop(t)}catch{}});
-function vPiano(c,out,f,v,t,P){
+function vPiano(c,out,f,v,t,P,d){
  const lo=clamp(Math.log2(f/27.5)/7.3,0,1),T=1.2+8*(1-lo),m=c.createGain(),lp=c.createBiquadFilter(),br=brightMul(P.bright),os=[];
  lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(18000,(900+6000*v*v)*br+f*3),t);lp.frequency.setTargetAtTime(Math.min(18000,(500+f*2)*br),t+0.02,0.5+T*0.08);
  m.gain.value=0.22*Math.pow(v,1.3);lp.connect(m);m.connect(out);
  const tilt=1.05+(1-v)*0.9;
  for(let n=1;n<=9;n++){const fn=f*n*Math.sqrt(1+0.0004*n*n);if(fn>15000)break;const a=1/Math.pow(n,tilt);
-  for(const dt of(n<=3?[0,1.2]:[0])){const o=c.createOscillator(),g=c.createGain(),amp=a*(dt?0.45:1);o.frequency.value=fn;o.detune.value=dt;
+  for(const dt of(n<=3?[0,(d&&d.det)||1.2]:[0])){const o=c.createOscillator(),g=c.createGain(),amp=a*(dt?0.45:1);o.frequency.value=fn;o.detune.value=dt;
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+0.002+P.attack/1000);g.gain.setTargetAtTime(amp*0.4,t+0.004+P.attack/1000,0.12/(0.6+n*0.3));g.gain.setTargetAtTime(0,t+0.3,T/(2.5*(1+n*0.35)));
    o.connect(g);g.connect(lp);o.start(t);o.stop(t+T*2.2+0.5);os.push(o)}}
  const nz=c.createBufferSource(),bp=c.createBiquadFilter(),ng=c.createGain();nz.buffer=noiseBuf(c);bp.type='bandpass';bp.frequency.value=Math.min(7000,f*5);bp.Q.value=0.8;
@@ -1277,25 +1291,125 @@ function vBell(c,out,f,v,t,P){
  return{stop(t1){const r=Math.max(0.05,P.release/1000);holdAt(amp.gain,t1);amp.gain.setTargetAtTime(0,t1,r/4);stopAll(os,t1+r*1.5+0.1)}};
 }
 function vSub(c,out,f,v,t,P,d){
- const br=brightMul(P.bright),lp=c.createBiquadFilter(),amp=c.createGain(),os=[];lp.type='lowpass';lp.Q.value=d.q;
- const base=Math.min(18000,d.cut*br),peak=Math.min(18000,base+d.env*br*(0.4+0.6*v));lp.frequency.setValueAtTime(peak,t);lp.frequency.setTargetAtTime(base,t+0.002,d.fdec/3);
- let vg=null;if(d.vib){const vib=c.createOscillator();vg=c.createGain();vib.frequency.value=5.5;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(d.vib,t+0.6);vib.connect(vg);vib.start(t);os.push(vib)}
- for(const o of d.oscs){const x=c.createOscillator(),g=c.createGain();x.type=o.type;x.frequency.value=f*Math.pow(2,o.oct||0);x.detune.value=o.det||0;g.gain.value=o.g;if(vg)vg.connect(x.detune);x.connect(g);g.connect(lp);x.start(t);os.push(x)}
- const A=Math.max(0.001,P.attack/1000),pk=0.16*(0.35+0.65*v)/Math.sqrt(d.oscs.length);
- amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(pk,t+A);amp.gain.setTargetAtTime(pk*d.sus,t+A,d.dec/3);lp.connect(amp);amp.connect(out);
+ const br=brightMul(P.bright),lp=c.createBiquadFilter(),amp=c.createGain(),pre=c.createGain(),os=[];lp.type='lowpass';lp.Q.value=d.q??0.7;
+ const base=Math.min(18000,(d.cut??1000)*br*(d.track?f/261.6:1)),peak=Math.min(18000,base+(d.env||0)*br*(0.4+0.6*v));
+ if(d.fatt){lp.frequency.setValueAtTime(base,t);lp.frequency.linearRampToValueAtTime(peak,t+d.fatt);lp.frequency.setTargetAtTime(base+(peak-base)*0.45,t+d.fatt,(d.fdec||0.3)/3)}
+ else{lp.frequency.setValueAtTime(peak,t);lp.frequency.setTargetAtTime(base,t+0.002,(d.fdec||0.3)/3)}
+ if(d.flfo){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=d.flfo.rate;lg.gain.value=d.flfo.depth*br;l.connect(lg);lg.connect(lp.frequency);l.start(t);os.push(l)}
+ if(d.form)d.form.forEach(([ff,q,g])=>{const b=bq(c,'bandpass',ff),gg=c.createGain();b.Q.value=q;gg.gain.value=g;pre.connect(b);b.connect(gg);gg.connect(lp)});else pre.connect(lp);
+ let vg=null;if(d.vib){const vib=c.createOscillator();vg=c.createGain();vib.frequency.value=d.vibRate||5.5;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(d.vib,t+(d.vibDelay??0.6));vib.connect(vg);vib.start(t);os.push(vib)}
+ for(const o of d.oscs){const x=c.createOscillator(),g=c.createGain();x.type=o.type;x.frequency.value=f*Math.pow(2,o.oct||0);const det=o.det||0;
+  if(d.pitch){x.detune.setValueAtTime(det+d.pitch.st*100,t);x.detune.setTargetAtTime(det,t,d.pitch.dec/3)}else x.detune.value=det;
+  g.gain.value=o.g;if(vg)vg.connect(x.detune);x.connect(g);g.connect(pre);x.start(t);os.push(x)}
+ const A=Math.max(0.001,P.attack/1000),pk=0.16*(0.35+0.65*v)/Math.sqrt(d.oscs.length)*(d.gain||1);
+ amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(pk,t+A);amp.gain.setTargetAtTime(pk*d.sus,t+A,d.dec/3);lp.connect(amp);
+ if(d.noise){const n=c.createBufferSource(),nf=bq(c,d.noise.type||'bandpass',d.noise.f||3000),ng=c.createGain();n.buffer=noiseBuf(c);n.loop=true;nf.Q.value=d.noise.q||1;
+  const npk=pk*d.noise.g*Math.sqrt(d.oscs.length);ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(npk,t+A);ng.gain.setTargetAtTime(npk*(d.noise.sus??1),t+A,(d.noise.dec||0.2)/3);
+  n.connect(nf);nf.connect(ng);ng.connect(amp);n.start(t);os.push(n)}
+ let last=amp;if(d.trem){const tg=c.createGain(),l=c.createOscillator(),lg=c.createGain();tg.gain.value=1-d.trem.depth/2;l.frequency.value=d.trem.rate;lg.gain.value=d.trem.depth/2;l.connect(lg);lg.connect(tg.gain);l.start(t);os.push(l);amp.connect(tg);last=tg}
+ last.connect(out);
+ if(!d.sus)os.forEach(o=>{try{o.stop(t+A+d.dec*3+(d.noise?.dec||0)+0.5)}catch{}});
  return{stop(t1){const r=Math.max(0.005,P.release/1000);holdAt(amp.gain,t1);amp.gain.setTargetAtTime(0,t1,r/4);stopAll(os,t1+r*1.6+0.05)}};
 }
+function vFM(c,out,f,v,t,P,d){
+ const br=brightMul(P.bright),car=c.createOscillator(),mod=c.createOscillator(),mg=c.createGain(),amp=c.createGain(),os=[car,mod];
+ car.frequency.value=f;mod.frequency.value=f*d.ratio;const I=f*d.index*br*(0.4+0.6*v);mg.gain.setValueAtTime(I,t);mg.gain.setTargetAtTime(I*(d.isus||0),t,d.idec/3);mod.connect(mg);mg.connect(car.frequency);
+ const A=Math.max(0.001,P.attack/1000),pk=0.28*(0.3+0.7*v)*(d.gain||1);amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(pk,t+A);amp.gain.setTargetAtTime(pk*(d.sus||0),t+A,d.adec/3);car.connect(amp);
+ let last=amp;if(d.trem){const tg=c.createGain(),l=c.createOscillator(),lg=c.createGain();tg.gain.value=1-d.trem.depth/2;l.frequency.value=d.trem.rate;lg.gain.value=d.trem.depth/2;l.connect(lg);lg.connect(tg.gain);l.start(t);os.push(l);amp.connect(tg);last=tg}
+ last.connect(out);os.forEach(o=>{o.start(t);if(!d.sus)o.stop(t+A+d.adec*3+0.5)});
+ return{stop(t1){const r=Math.max(0.01,P.release/1000);holdAt(amp.gain,t1);amp.gain.setTargetAtTime(0,t1,r/4);stopAll(os,t1+r*1.6+0.05)}};
+}
+function vDrum(c,out,f,v,t,P){
+ const n=Math.round(69+12*Math.log2(f/440)),pc=((n%12)+12)%12,oct=Math.floor(n/12)-4,g=c.createGain(),os=[];g.gain.value=0.5*(0.3+0.7*v);g.connect(out);
+ const env=(node,pk,dec,at=0.001)=>{node.gain.setValueAtTime(0,t);node.gain.linearRampToValueAtTime(pk,t+at);node.gain.setTargetAtTime(0,t+at,dec/3)};
+ const tone=(type,f0,f1,pdec,pk,dec)=>{const o=c.createOscillator(),e=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.setTargetAtTime(f1,t,pdec/3);env(e,pk,dec);o.connect(e);e.connect(g);o.start(t);o.stop(t+dec*3+0.1);os.push(o)};
+ const noise=(type,fr,q,pk,dec,delay=0)=>{const s=c.createBufferSource(),fl=bq(c,type,fr),e=c.createGain();s.buffer=noiseBuf(c);fl.Q.value=q;const t0=t+delay;e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(pk,t0+0.001);e.gain.setTargetAtTime(0,t0+0.001,dec/3);s.connect(fl);fl.connect(e);e.connect(g);s.start(t0);s.stop(t0+Math.min(0.49,dec*3+0.05));os.push(s)};
+ const k=Math.pow(2,oct*0.25);
+ switch(pc){
+  case 0:tone('sine',160*k,45*k,0.07,1.2,0.4);noise('lowpass',900,0.7,0.15,0.01);break;
+  case 1:tone('triangle',820,780,0.01,0.6,0.04);noise('bandpass',3000,2,0.4,0.015);break;
+  case 2:tone('triangle',200*k,170*k,0.04,0.5,0.1);noise('bandpass',1800,0.8,0.9,0.16);break;
+  case 3:[0,0.012,0.024].forEach(d=>noise('bandpass',1200,1.5,0.7,0.02,d));noise('bandpass',1200,1.2,0.6,0.15,0.036);break;
+  case 4:tone('triangle',240*k,200*k,0.03,0.4,0.08);noise('highpass',2500,0.7,0.7,0.2);break;
+  case 5:tone('sine',110*k,80*k,0.15,1,0.45);break;
+  case 6:noise('highpass',7500,0.8,0.5,0.05);break;
+  case 7:tone('sine',150*k,110*k,0.15,1,0.4);break;
+  case 8:noise('highpass',7000,0.8,0.45,0.03);break;
+  case 9:tone('sine',200*k,150*k,0.15,1,0.35);break;
+  case 10:noise('highpass',7000,0.8,0.45,0.35);break;
+  case 11:noise('highpass',5000,0.6,0.5,1.3);noise('bandpass',8000,0.8,0.3,0.6);break;
+ }
+ return{stop(){}};
+}
+const pwCache2=new WeakMap();
+function organWave2(c,h){let m=pwCache2.get(c);if(!m){m={};pwCache2.set(c,m)}const key=JSON.stringify(h);if(!m[key]){const N=Math.max(...h.map(x=>x[0]))+1,re=new Float32Array(N),im=new Float32Array(N);h.forEach(([n,a])=>im[n]=a);m[key]=c.createPeriodicWave(re,im)}return m[key]}
+function vOrgan2(c,out,f,v,t,P,d){
+ const o=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain(),os=[o];o.setPeriodicWave(organWave2(c,d.h));o.frequency.value=f/2;lp.type='lowpass';lp.frequency.value=Math.min(18000,(d.cut||6000)*brightMul(P.bright));
+ const a=Math.max(0.004,P.attack/1000),pk=0.14*(d.gain||1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+a);o.connect(lp);
+ let last=g;lp.connect(g);
+ if(d.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=d.vib.rate;lg.gain.value=d.vib.depth;l.connect(lg);lg.connect(o.detune);l.start(t);os.push(l)}
+ if(d.trem){const tg=c.createGain(),l=c.createOscillator(),lg=c.createGain();tg.gain.value=1-d.trem.depth/2;l.frequency.value=d.trem.rate;lg.gain.value=d.trem.depth/2;l.connect(lg);lg.connect(tg.gain);l.start(t);os.push(l);g.connect(tg);last=tg}
+ if(d.perc){const p=c.createOscillator(),pg=c.createGain();p.type='sine';p.frequency.value=f*d.perc.mul;pg.gain.setValueAtTime(0.1*d.perc.g,t);pg.gain.setTargetAtTime(0,t,d.perc.dec/3);p.connect(pg);pg.connect(out);p.start(t);p.stop(t+d.perc.dec*3+0.1)}
+ if(d.click!==false){const nz=c.createBufferSource(),ng=c.createGain(),hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2000;nz.buffer=noiseBuf(c);ng.gain.setValueAtTime(0.04,t);ng.gain.exponentialRampToValueAtTime(0.0001,t+0.012);nz.connect(hp);hp.connect(ng);ng.connect(out);nz.start(t);nz.stop(t+0.02)}
+ last.connect(out);o.start(t);
+ return{stop(t1){const r=Math.max(0.01,P.release/1000);holdAt(g.gain,t1);g.gain.setTargetAtTime(0,t1,r/4);stopAll(os,t1+r*2+0.05)}};
+}
+const S=(type,g=1,det=0,oct=0)=>({type,g,det,oct});
 const KBP={
- piano:{name:'Grand piano',fn:vPiano,attack:0,release:1200,tail:2},
- ep:{name:'Electric piano',fn:vEP,attack:0,release:900,tail:1},
- organ:{name:'Organ',fn:vOrgan,attack:5,release:150,tail:0.2},
- lead:{name:'Synth lead',fn:vSub,attack:5,release:450,d:{oscs:[{type:'sawtooth',g:1},{type:'sawtooth',det:8,g:1},{type:'square',oct:-1,g:0.4}],cut:900,env:3500,q:6,fdec:0.35,dec:0.3,sus:0.75}},
- bass:{name:'Synth bass',fn:vSub,attack:2,release:250,octave:-1,d:{oscs:[{type:'sawtooth',g:1},{type:'square',oct:-1,g:0.6}],cut:220,env:2600,q:9,fdec:0.2,dec:0.25,sus:0.6}},
- pad:{name:'Warm pad',fn:vSub,attack:700,release:2500,d:{oscs:[-14,-7,0,7,14].map(det=>({type:'sawtooth',det,g:1})),cut:800,env:700,q:1,fdec:1.5,dec:1,sus:0.85}},
- strings:{name:'Strings',fn:vSub,attack:250,release:1100,d:{oscs:[{type:'sawtooth',det:-9,g:1},{type:'sawtooth',g:1},{type:'sawtooth',det:9,g:1}],cut:2200,env:300,q:0.7,fdec:0.5,dec:0.4,sus:0.9,vib:8}},
- pluck:{name:'Pluck',fn:vSub,attack:1,release:800,d:{oscs:[{type:'sawtooth',g:1},{type:'triangle',det:5,g:0.8}],cut:350,env:5000,q:3,fdec:0.15,dec:0.35,sus:0}},
- bells:{name:'Bells',fn:vBell,attack:0,release:3000,tail:3},
- chip:{name:'Chiptune',fn:vSub,attack:1,release:80,bright:1,d:{oscs:[{type:'square',g:1}],cut:16000,env:0,q:0.5,fdec:0.1,dec:0.1,sus:0.8}}
+ piano:{cat:'Pianos & keys',name:'Grand piano',fn:vPiano,attack:0,release:1200,tail:2},
+ brightpiano:{cat:'Pianos & keys',name:'Bright piano',fn:vPiano,attack:0,release:1000,bright:0.8,tail:2},
+ honky:{cat:'Pianos & keys',name:'Honky-tonk piano',fn:vPiano,attack:0,release:900,tail:2,d:{det:14}},
+ toypiano:{cat:'Pianos & keys',name:'Toy piano',fn:vFM,attack:0,release:500,tail:1.5,d:{ratio:7.02,index:1.2,idec:0.08,adec:0.9,gain:0.8}},
+ ep:{cat:'Pianos & keys',name:'Electric piano',fn:vEP,attack:0,release:900,tail:1},
+ fmep:{cat:'Pianos & keys',name:'FM electric piano',fn:vFM,attack:0,release:700,tail:1.5,d:{ratio:1,index:2.4,idec:0.5,isus:0.15,adec:2.2,trem:{rate:4.5,depth:0.25}}},
+ wurly:{cat:'Pianos & keys',name:'Reed electric piano',fn:vSub,attack:2,release:400,d:{oscs:[S('square',1),S('triangle',0.8)],cut:900,env:2200,q:1.5,fdec:0.5,dec:1.2,sus:0.15,trem:{rate:5.5,depth:0.3}}},
+ clav:{cat:'Pianos & keys',name:'Clavinet',fn:vSub,attack:1,release:80,d:{oscs:[S('square',1),S('sawtooth',0.7)],cut:1200,env:4500,q:4,fdec:0.25,dec:0.6,sus:0.2}},
+ harpsi:{cat:'Pianos & keys',name:'Harpsichord',fn:vSub,attack:1,release:300,d:{oscs:[S('sawtooth',1),S('sawtooth',0.5,4,1)],cut:2500,env:5000,q:2,fdec:0.15,dec:1.2,sus:0},bright:0.6},
+ organ:{cat:'Organs',name:'Organ',fn:vOrgan,attack:5,release:150,tail:0.2},
+ jazzorgan:{cat:'Organs',name:'Jazz organ',fn:vOrgan2,attack:4,release:100,tail:0.2,d:{h:[[1,0.9],[2,1],[3,0.7]],perc:{mul:3,g:1.2,dec:0.35},vib:{rate:6.5,depth:6}}},
+ churchorgan:{cat:'Organs',name:'Church organ',fn:vOrgan2,attack:60,release:600,tail:1,d:{h:[[1,0.5],[2,1],[4,0.8],[6,0.4],[8,0.5],[12,0.25],[16,0.3]],cut:7000,click:false,gain:0.9}},
+ rockorgan:{cat:'Organs',name:'Rock organ',fn:vOrgan2,attack:4,release:120,tail:0.3,d:{h:[[1,1],[2,1],[3,0.9],[4,0.6],[6,0.5],[8,0.6]],trem:{rate:6.8,depth:0.35}}},
+ accordion:{cat:'Organs',name:'Accordion',fn:vSub,attack:40,release:150,d:{oscs:[S('sawtooth',1,-7),S('sawtooth',1,7),S('square',0.4,0,1)],cut:2400,env:300,q:1,fdec:0.3,dec:0.3,sus:0.9,trem:{rate:6,depth:0.15}}},
+ lead:{cat:'Synth leads',name:'Synth lead',fn:vSub,attack:5,release:450,d:{oscs:[S('sawtooth'),S('sawtooth',1,8),S('square',0.4,0,-1)],cut:900,env:3500,q:6,fdec:0.35,dec:0.3,sus:0.75}},
+ squarelead:{cat:'Synth leads',name:'Square lead',fn:vSub,attack:3,release:250,d:{oscs:[S('square'),S('square',0.8,6)],cut:2000,env:2500,q:2,fdec:0.3,dec:0.3,sus:0.8,vib:12,vibDelay:0.4}},
+ supersaw:{cat:'Synth leads',name:'Supersaw',fn:vSub,attack:8,release:600,d:{oscs:[-30,-20,-10,0,10,20,30].map(dt=>S('sawtooth',1,dt)),cut:3000,env:2500,q:1,fdec:0.4,dec:0.5,sus:0.8,gain:1.3}},
+ synclead:{cat:'Synth leads',name:'Screaming lead',fn:vSub,attack:4,release:300,d:{oscs:[S('sawtooth'),S('sawtooth',0.7,7,1)],cut:1400,env:5000,q:12,fdec:0.5,dec:0.4,sus:0.7,vib:15}},
+ sinelead:{cat:'Synth leads',name:'Soft sine lead',fn:vSub,attack:20,release:400,d:{oscs:[S('sine'),S('triangle',0.4,0,1)],cut:6000,env:0,q:0.7,dec:0.4,sus:0.85,vib:10,vibDelay:0.3}},
+ chip:{cat:'Synth leads',name:'Chiptune',fn:vSub,attack:1,release:80,bright:1,d:{oscs:[S('square')],cut:16000,env:0,q:0.5,fdec:0.1,dec:0.1,sus:0.8}},
+ bass:{cat:'Synth basses',name:'Synth bass',fn:vSub,attack:2,release:250,octave:-1,d:{oscs:[S('sawtooth'),S('square',0.6,0,-1)],cut:220,env:2600,q:9,fdec:0.2,dec:0.25,sus:0.6}},
+ acid:{cat:'Synth basses',name:'Acid bass',fn:vSub,attack:2,release:150,octave:-1,d:{oscs:[S('sawtooth')],cut:180,env:3800,q:18,fdec:0.18,dec:0.3,sus:0.6}},
+ sub:{cat:'Synth basses',name:'Sub bass',fn:vSub,attack:4,release:200,octave:-1,d:{oscs:[S('sine'),S('triangle',0.3)],cut:600,env:0,q:0.7,dec:0.3,sus:0.9,gain:1.4}},
+ bass808:{cat:'Synth basses',name:'808 bass',fn:vSub,attack:1,release:400,octave:-1,d:{oscs:[S('sine')],cut:900,env:0,q:0.7,dec:2.5,sus:0,pitch:{st:12,dec:0.06},gain:1.8}},
+ wobble:{cat:'Synth basses',name:'Wobble bass',fn:vSub,attack:3,release:200,octave:-1,d:{oscs:[S('sawtooth'),S('square',0.7,0,-1)],cut:350,env:300,q:9,fdec:0.3,dec:0.3,sus:0.9,flfo:{rate:3,depth:1100}}},
+ bassguitar:{cat:'Synth basses',name:'Bass guitar',fn:vSub,attack:2,release:120,octave:-1,d:{oscs:[S('sawtooth',0.7),S('sine',1,0,-1)],cut:500,env:1400,q:1.5,fdec:0.2,dec:1.2,sus:0.25}},
+ pad:{cat:'Pads',name:'Warm pad',fn:vSub,attack:700,release:2500,d:{oscs:[-14,-7,0,7,14].map(dt=>S('sawtooth',1,dt)),cut:800,env:700,q:1,fdec:1.5,dec:1,sus:0.85}},
+ sweeppad:{cat:'Pads',name:'Sweep pad',fn:vSub,attack:900,release:3000,d:{oscs:[-12,0,12].map(dt=>S('sawtooth',1,dt)),cut:700,env:300,q:6,fdec:1,dec:1,sus:0.9,flfo:{rate:0.12,depth:1400}}},
+ glasspad:{cat:'Pads',name:'Glass pad',fn:vSub,attack:500,release:3000,d:{oscs:[S('triangle'),S('sine',0.7,5,1),S('sine',0.35,-5,2)],cut:9000,env:0,q:0.7,dec:1,sus:0.9,trem:{rate:3,depth:0.2}}},
+ darkpad:{cat:'Pads',name:'Dark pad',fn:vSub,attack:1200,release:3500,d:{oscs:[-10,0,10].map(dt=>S('sawtooth',1,dt)).concat([S('square',0.5,0,-1)]),cut:380,env:200,q:2,fdec:2,dec:1,sus:0.9}},
+ choir:{cat:'Voices & winds',name:'Choir aah',fn:vSub,attack:350,release:1500,d:{oscs:[S('sawtooth',1,-8),S('sawtooth',1,8),S('sawtooth',0.6,0,-1)],cut:4500,env:0,q:0.7,dec:0.5,sus:0.95,form:[[800,8,4],[1150,9,3],[2900,10,1.6]],vib:10,gain:1.6}},
+ choiroo:{cat:'Voices & winds',name:'Choir ooh',fn:vSub,attack:350,release:1500,d:{oscs:[S('sawtooth',1,-8),S('sawtooth',1,8)],cut:3000,env:0,q:0.7,dec:0.5,sus:0.95,form:[[350,8,5],[600,9,3],[2400,10,1]],vib:10,gain:1.8}},
+ flute:{cat:'Voices & winds',name:'Flute',fn:vSub,attack:60,release:250,d:{oscs:[S('sine'),S('triangle',0.25,0,1)],cut:5000,env:0,q:0.7,dec:0.3,sus:0.85,vib:14,vibDelay:0.35,noise:{g:0.25,f:2500,q:1,sus:0.5}}},
+ clarinet:{cat:'Voices & winds',name:'Clarinet',fn:vSub,attack:40,release:200,d:{oscs:[S('square'),S('square',0.3,4)],cut:1800,env:400,q:1,fdec:0.3,dec:0.3,sus:0.85,vib:8,vibDelay:0.5}},
+ harmonica:{cat:'Voices & winds',name:'Harmonica',fn:vSub,attack:30,release:150,d:{oscs:[S('square'),S('sawtooth',0.6,9)],cut:1600,env:800,q:3,fdec:0.3,dec:0.3,sus:0.85,trem:{rate:5,depth:0.2},noise:{g:0.15,f:2000,q:1}}},
+ whistle:{cat:'Voices & winds',name:'Whistle',fn:vSub,attack:40,release:150,d:{oscs:[S('sine')],cut:9000,env:0,q:0.7,dec:0.3,sus:0.9,vib:18,vibRate:6,vibDelay:0.2,noise:{g:0.12,f:4000,q:2}}},
+ strings:{cat:'Strings & brass',name:'Strings',fn:vSub,attack:250,release:1100,d:{oscs:[S('sawtooth',1,-9),S('sawtooth'),S('sawtooth',1,9)],cut:2200,env:300,q:0.7,fdec:0.5,dec:0.4,sus:0.9,vib:8}},
+ slowstrings:{cat:'Strings & brass',name:'Slow strings',fn:vSub,attack:900,release:2200,d:{oscs:[-12,-5,0,5,12].map(dt=>S('sawtooth',1,dt)),cut:1800,env:200,q:0.7,fdec:1,dec:1,sus:0.9,vib:8}},
+ pizz:{cat:'Strings & brass',name:'Pizzicato strings',fn:vSub,attack:1,release:300,d:{oscs:[S('sawtooth',1,-6),S('sawtooth',1,6)],cut:900,env:2500,q:1,fdec:0.12,dec:0.5,sus:0}},
+ brass:{cat:'Strings & brass',name:'Brass section',fn:vSub,attack:30,release:300,d:{oscs:[S('sawtooth',1,-6),S('sawtooth',1,6)],cut:500,env:3200,q:1.5,fatt:0.09,fdec:0.6,dec:0.5,sus:0.85,vib:6}},
+ synthbrass:{cat:'Strings & brass',name:'Synth brass',fn:vSub,attack:10,release:300,d:{oscs:[S('sawtooth',1,-10),S('sawtooth',1,10),S('square',0.4,0,-1)],cut:600,env:4000,q:3,fatt:0.05,fdec:0.4,dec:0.4,sus:0.8}},
+ pluck:{cat:'Plucks & mallets',name:'Pluck',fn:vSub,attack:1,release:800,d:{oscs:[S('sawtooth'),S('triangle',0.8,5)],cut:350,env:5000,q:3,fdec:0.15,dec:0.35,sus:0}},
+ harp:{cat:'Plucks & mallets',name:'Harp',fn:vSub,attack:1,release:1500,d:{oscs:[S('triangle'),S('sine',0.5,0,1)],cut:2500,env:2500,q:1,fdec:0.3,dec:2,sus:0}},
+ guitar:{cat:'Plucks & mallets',name:'Nylon guitar',fn:vSub,attack:1,release:600,d:{oscs:[S('sawtooth',0.6),S('triangle',1,3)],cut:900,env:2600,q:1.2,fdec:0.25,dec:1.6,sus:0}},
+ marimba:{cat:'Plucks & mallets',name:'Marimba',fn:vFM,attack:0,release:400,tail:1,d:{ratio:4,index:1.2,idec:0.04,adec:0.5}},
+ vibes:{cat:'Plucks & mallets',name:'Vibraphone',fn:vFM,attack:0,release:1500,tail:2,d:{ratio:4,index:0.8,idec:0.06,adec:2.2,trem:{rate:5.5,depth:0.45}}},
+ xylo:{cat:'Plucks & mallets',name:'Xylophone',fn:vFM,attack:0,release:200,tail:0.6,d:{ratio:3.5,index:1.6,idec:0.03,adec:0.25,gain:0.9}},
+ kalimba:{cat:'Plucks & mallets',name:'Kalimba',fn:vFM,attack:0,release:500,tail:1,d:{ratio:5.4,index:1,idec:0.03,adec:0.8}},
+ steeldrum:{cat:'Plucks & mallets',name:'Steel drum',fn:vFM,attack:0,release:500,tail:1,d:{ratio:1.5,index:1.8,idec:0.12,adec:0.9}},
+ bells:{cat:'Bells',name:'Bells',fn:vBell,attack:0,release:3000,tail:3},
+ musicbox:{cat:'Bells',name:'Music box',fn:vFM,attack:0,release:1500,tail:2,d:{ratio:8,index:0.6,idec:0.05,adec:1.4,gain:0.8}},
+ tubular:{cat:'Bells',name:'Tubular bells',fn:vFM,attack:0,release:3500,tail:4,d:{ratio:3.5,index:2,idec:0.8,adec:4}},
+ glock:{cat:'Bells',name:'Glockenspiel',fn:vFM,attack:0,release:1200,tail:2,d:{ratio:3.8,index:0.5,idec:0.02,adec:1.3,gain:0.8}},
+ drums:{cat:'Drums',name:'Drum kit (C kick, D snare, F♯ hi-hat)',fn:vDrum,attack:0,release:100,tail:1.5,octave:0}
 };
 const kb={zoom:(()=>{try{const z=+localStorage.getItem('studio.kbZoom');if(z>0)return z}catch{}return 1})(),range:(()=>{try{const r=localStorage.getItem('studio.kbRange');if(r!==null)return+r}catch{}return innerWidth<1000?1:2})(),preset:'piano',p:{vol:0,bright:0.5,attack:0,release:250},octave:0,vel:0.8,latch:false,held:false,midiSus:false,typing:true,target:null,init:false};
 const kbPressed=new Set(),kbVoices=new Map(),kbSustained=new Set(),kbHeld=new Map(),kbPtrs=new Map();let kbNode=null,midiInit=false;
@@ -1426,7 +1540,7 @@ $('#kbRecB').onclick=kbRecord;$('#kbRer').onclick=()=>kbRerender(0);$$('#kbClipB
  k.addEventListener('pointermove',e=>{if(kbPinch?.on||!kbPtrs.has(e.pointerId))return;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('#kbKeys [data-n]'),cur=kbPtrs.get(e.pointerId);if(el&&+el.dataset.n!==cur){noteOff(cur);kbPtrs.set(e.pointerId,+el.dataset.n);noteOn(+el.dataset.n,kb.vel)}});
  const up=e=>{if(!kbPtrs.has(e.pointerId))return;noteOff(kbPtrs.get(e.pointerId));kbPtrs.delete(e.pointerId)};
  k.addEventListener('pointerup',up);k.addEventListener('pointercancel',up);}
-const typingOn=()=>kb.typing&&!$('#p-kb').hidden&&$('#modal').hidden;
+const typingOn=()=>kb.typing&&!$('#p-kb').hidden&&!$('.low').classList.contains('collapsed')&&$('#modal').hidden&&!$('#help').contains(document.activeElement);
 document.addEventListener('keydown',e=>{
  if(!typingOn()||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select'))return;
  if(e.code in KMAP){e.preventDefault();e.stopImmediatePropagation();if(e.repeat||kbHeld.has(e.code))return;const n=48+12*kb.octave+KMAP[e.code];kbHeld.set(e.code,n);noteOn(n,kb.vel);return}
@@ -1450,9 +1564,10 @@ function vSamp(c,out,f,v,t,P,d){
  src.connect(lp);lp.connect(amp);amp.connect(out);src.start(t);
  return{stop(t1){const r=Math.max(0.01,P.release/1000);holdAt(amp.gain,t1);amp.gain.setTargetAtTime(0,t1,r/4);try{src.stop(t1+r*1.6+0.05)}catch{}}};
 }
-function regSample(s){KBP['s:'+s.id]={name:'My sound: '+s.name,fn:vSamp,attack:3,release:300,tail:0.4,d:{id:s.id},sample:true}}
+function regSample(s){KBP['s:'+s.id]={cat:'My sounds',name:'My sound: '+s.name,fn:vSamp,attack:3,release:300,tail:0.4,d:{id:s.id},sample:true}}
 function fillSounds(){
- const opts=Object.entries(KBP).map(([k,p])=>`<option value="${esc(k)}">${esc(p.name)}</option>`).join('');
+ const groups={};for(const[k,p]of Object.entries(KBP))(groups[p.cat||'Other']=groups[p.cat||'Other']||[]).push([k,p]);
+ const opts=Object.entries(groups).map(([g,list])=>`<optgroup label="${esc(g)}">${list.map(([k,p])=>`<option value="${esc(k)}">${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
  for(const id of['#kbPre','#rlSnd']){const el=$(id);if(!el)continue;const v=el.value;el.innerHTML=opts;if(v&&KBP[v])el.value=v}
  $('#kbPre').value=kb.preset;try{const c=rlClip();if(c&&KBP[c.midi.preset])$('#rlSnd').value=c.midi.preset}catch{}
 }
@@ -1634,7 +1749,7 @@ function openRoll(){fillSounds();const c=rlClip();if(c)$('#rlSnd').value=c.midi.
  $('#rlAll').onclick=rlSelAll;$('#rlDel').onclick=rlDelSel;$('#rlZo').onclick=()=>rlZoom(1/1.4);$('#rlZi').onclick=()=>rlZoom(1.4);$('#rlRh').onclick=rlRows;$('#rlFit').onclick=()=>{const c=rlClip();if(c){rlFit(c);rlDraw()}};$('#rlNew').onclick=rlNewClip;
 }
 document.addEventListener('keydown',e=>{
- if($('#p-roll').hidden||!$('#modal').hidden||e.target.closest('input,textarea,select'))return;const c=rlClip();if(!c)return;
+ if($('#p-roll').hidden||$('.low').classList.contains('collapsed')||!$('#modal').hidden||e.target.closest('input,textarea,select'))return;const c=rlClip();if(!c)return;
  const mod=e.ctrlKey||e.metaKey,k=e.key,l=k.toLowerCase();let done=true;
  if(k==='Delete'||k==='Backspace')rlDelSel();
  else if(k==='ArrowUp'||k==='ArrowDown')rlTranspose((k==='ArrowUp'?1:-1)*(e.shiftKey?12:1));
@@ -1644,6 +1759,139 @@ document.addEventListener('keydown',e=>{
  else if(k==='Escape'){RL.sel.clear();rlDraw()}else done=false;
  if(done){e.preventDefault();e.stopImmediatePropagation()}
 },true);
+
+/* ---------- guide (type what you want to do) ---------- */
+const hl=sel=>{const el=typeof sel==='string'?$(sel):sel;if(!el)return;el.scrollIntoView({block:'nearest',inline:'nearest'});el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2600)};
+const openLow=n=>{lowCollapse(false);tab(n)};
+const GUIDES=[
+ {id:'sample',t:'Play my voice (or any sound) on the keyboard',k:'voice sample sampler sound instrument midi keyboard play record own sing noise make use',steps:[
+  ['Open the Keyboard tab.',()=>openLow('kb'),'.tabs [data-tab=kb]'],
+  ['Press “Record a sound”. Sing, speak or make any noise, then press Stop. In Claude’s viewer the microphone is blocked; use the next topic, “Use a clip I already have as a keyboard sound”, instead.',()=>openLow('kb'),'#smpRec'],
+  ['Soundwerx trims the silence, evens out the volume and finds the note. Your sound is now picked in the Sound list as “My sound”.',()=>openLow('kb'),'#kbPre'],
+  ['Play the on-screen keys or your MIDI keyboard. Higher keys play it higher, and it loops while you hold a key.',()=>openLow('kb'),'#kbKeys'],
+  ['Optional: turn off “Loop while held” so each key plays the sound once, or use Tune − / + if it sounds out of tune.',()=>openLow('kb'),'#smpLoop'],
+  ['To record what you play, press “Record keyboard”, play, then press it again to stop.',()=>openLow('kb'),'#kbRecB']]},
+ {id:'sampleclip',t:'Use a clip I already have as a keyboard sound',k:'clip sample existing imported audio instrument keyboard selected turn',steps:[
+  ['Click the clip in the tracks area to select it. To use only part of it, open the Editor tab and drag across that part.',()=>openLow('edit'),'#tracks'],
+  ['Open the Keyboard tab and press “Use selected clip”.',()=>openLow('kb'),'#smpClip'],
+  ['Play the keys or your MIDI keyboard. Your sound is in the Sound list as “My sound”.',()=>openLow('kb'),'#kbKeys']]},
+ {id:'recvoice',t:'Record my voice with the microphone',k:'record voice vocal mic microphone sing talk audio',steps:[
+  ['Press R on the track you want to record on (it turns red). Keys tracks record the keyboard instead, so pick an ordinary track such as Vocal.',null,'#tracks'],
+  ['Check the Input menu shows your microphone, not Keyboard. Your choice is remembered.',null,'#inSel'],
+  ['Press the red Record button (or R) and start singing or talking.',null,'#bRec'],
+  ['Press Stop (or Space) when you are done. Your recording appears as a clip.',null,'#bStop'],
+  ['The microphone does not work inside Claude’s viewer. Use the Soundwerx app file or your website in Chrome, Edge or Safari.',null,null]]},
+ {id:'midi',t:'Connect a MIDI keyboard',k:'midi keyboard usb controller connect plug hardware no sound hear',steps:[
+  ['Plug the keyboard into your computer with USB before opening Soundwerx.',null,null],
+  ['Open Soundwerx in Chrome or Edge (your website or the Soundwerx.html file). Safari and Claude’s viewer cannot use MIDI keyboards.',null,null],
+  ['Open the Keyboard tab. If the browser asks to use MIDI devices, click Allow.',()=>openLow('kb'),'#kbMidi'],
+  ['Click once anywhere on the page so the browser turns sound on, then play. The “MIDI:” label flashes green when notes arrive.',null,'#midiChip'],
+  ['Still silent? Check the volume slider in the Keyboard tab and your computer’s volume.',()=>openLow('kb'),'#kbVol']]},
+ {id:'sound',t:'Change the keyboard sound',k:'sound instrument piano synth organ change preset choose drums strings choir bass',steps:[
+  ['Open the Keyboard tab.',()=>openLow('kb'),'.tabs [data-tab=kb]'],
+  ['Pick a sound from the Sound list. Sounds are grouped: pianos, organs, synths, pads, voices, strings, mallets, bells, drums and your own sounds.',()=>openLow('kb'),'#kbPre'],
+  ['Shape it with Brightness, Attack and Ring out.',()=>openLow('kb'),'#kbBr']]},
+ {id:'reckeys',t:'Record what I play on the keyboard',k:'record keyboard midi play notes take',steps:[
+  ['Open the Keyboard tab and choose a sound.',()=>openLow('kb'),'#kbPre'],
+  ['Press “Record keyboard”. The song plays while you play along.',()=>openLow('kb'),'#kbRecB'],
+  ['Press it again (or Space) to stop. Your take appears on a Keys track.',()=>openLow('kb'),'#kbRecB']]},
+ {id:'fixnote',t:'Fix a wrong note',k:'wrong note fix edit move midi piano roll mistake change pitch',steps:[
+  ['Double-click the keyboard clip, or open the Piano Roll tab.',()=>openLow('roll'),'.tabs [data-tab=roll]'],
+  ['Drag the wrong note up or down to the right pitch. Drag its right edge to change its length.',()=>openLow('roll'),'#roll'],
+  ['To delete a note, select it and press Delete, or use the Eraser tool.',()=>openLow('roll'),'#rlTools']]},
+ {id:'autotune',t:'Add auto-tune',k:'autotune auto tune pitch correct voice key',steps:[
+  ['Select the track with your voice.',null,'#tracks'],
+  ['Open the Voice FX & Auto-tune tab, choose the key and scale, then press “Add auto-tune to track”.',()=>openLow('voice'),'#atAdd'],
+  ['Press Play to hear it. “Hard tune” gives the robotic sound; “Natural” is gentler.',()=>openLow('voice'),'[data-at="0"]']]},
+ {id:'pitch',t:'Change the pitch or speed of my voice',k:'pitch speed faster slower chipmunk deep higher lower voice change',steps:[
+  ['Select the clip. To change only part of it, drag across that part in the Editor tab.',()=>openLow('edit'),'#edFig'],
+  ['Open Voice FX & Auto-tune and press “⟲ Loop live”. Move the Speed and Pitch sliders and hear the change as you go.',()=>openLow('voice'),'#vLoop'],
+  ['When it sounds right, press “Apply to clip”. Undo with Ctrl+Z.',()=>openLow('voice'),'#vApply']]},
+ {id:'effects',t:'Add reverb, echo, compression or other effects',k:'reverb echo delay effect plugin compressor eq la2a limiter distortion',steps:[
+  ['Select the track.',null,'#tracks'],
+  ['Open the Plugins tab, pick an effect from the list and press “Add plugin”.',()=>openLow('fx'),'#fxAdd'],
+  ['Move its sliders while the song plays.',()=>openLow('fx'),'#fxList']]},
+ {id:'character',t:'Make my voice sound like a robot, telephone or other character',k:'robot telephone radio character megaphone alien demon voice effect',steps:[
+  ['Select the track with your voice.',null,'#tracks'],
+  ['Open Voice FX & Auto-tune and click a character such as Robot or Telephone.',()=>openLow('voice'),'#vChar']]},
+ {id:'takes',t:'Record several takes and pick the best',k:'take takes loop cycle best comp repeat',steps:[
+  ['Drag across the ruler above the tracks to set a yellow cycle area (or press C).',null,'#ruler'],
+  ['Press Record and perform several times while it loops. Each pass becomes a take.',null,'#bRec'],
+  ['Select the clip and pick a take in the Editor tab.',()=>openLow('edit'),'#takesBar']]},
+ {id:'noise',t:'Remove background noise',k:'noise hiss background clean remove reduce',steps:[
+  ['Select the clip and open the Editor tab. Drag across a moment with only background noise.',()=>openLow('edit'),'#edFig'],
+  ['Press “Learn noise”.',()=>openLow('edit'),'[data-op=learn]'],
+  ['Click once on the waveform to clear the selection, then press “Reduce noise”.',()=>openLow('edit'),'[data-op=denoise]']]},
+ {id:'hum',t:'Remove hum or buzz',k:'hum buzz mains electrical remove',steps:[
+  ['Select the clip and open the Editor tab.',()=>openLow('edit'),'#edFig'],
+  ['Choose 60 Hz (US) or 50 Hz (Europe), then press “Remove hum”.',()=>openLow('edit'),'[data-op=dehum]']]},
+ {id:'export',t:'Export my song as an audio file',k:'export wav file share mix download song bounce',steps:[
+  ['Press Export on the toolbar (or File > Export mix).',null,'.tbb[data-act=export]'],
+  ['A WAV file is saved. Inside Claude’s viewer it comes inside a .zip file.',null,null]]},
+ {id:'save',t:'Save or open a project',k:'save open project file keep load',steps:[
+  ['Press Save on the toolbar. Everything goes into one .zip project file.',null,'.tbb[data-act=save]'],
+  ['To open it later, press Open and choose that file. Soundwerx also saves your work in the browser automatically.',null,'.tbb[data-act=open]']]},
+ {id:'import',t:'Import an audio file',k:'import audio file add mp3 wav load',steps:[['Press Import on the toolbar and choose a file, or drag the file onto the tracks.',null,'.tbb[data-act=import]']]},
+ {id:'delete',t:'Delete a clip, track or note',k:'delete remove get rid clip track erase clear note',steps:[
+  ['Clip: hover over it and click the × in its corner, or select it and press Delete.',null,'#tracks'],
+  ['Track: click × on the track’s header, or select it and use Track > Delete track.',null,'#tracks'],
+  ['Changed your mind? Press Undo (Ctrl+Z).',null,'.tbb[data-act=undo]']]},
+ {id:'undo',t:'Undo a mistake',k:'undo mistake back oops redo',steps:[['Press Undo on the toolbar or Ctrl+Z. Redo is Ctrl+Shift+Z.',null,'.tbb[data-act=undo]']]},
+ {id:'edit',t:'Cut, trim, split or fade a clip',k:'cut trim split fade edit shorten normalize',steps:[
+  ['Select the clip and open the Editor tab.',()=>openLow('edit'),'#edFig'],
+  ['Drag across part of the waveform, then use Cut, Delete, Trim to selection, Fade in or Fade out.',()=>openLow('edit'),'[data-op=trim]'],
+  ['To split, move the playhead and press Split (or S).',null,'.tbb[data-act=split]']]},
+ {id:'video',t:'Record a voiceover to a video',k:'video voiceover dub movie picture sync',steps:[
+  ['Press Video on the toolbar and choose a video. It plays in a window in sync with the song.',null,'.tbb[data-act=video]'],
+  ['Arm a track and press Record while you watch.',null,'#bRec']]},
+ {id:'volume',t:'Change volume and pan',k:'volume louder quieter pan mixer balance level',steps:[['Open the Mixer tab and move each track’s fader and pan.',()=>openLow('mix'),'#mixer']]},
+ {id:'tempo',t:'Set the tempo or use a metronome',k:'tempo bpm metronome click beat',steps:[['Type the tempo in BPM and press Click to hear the metronome.',null,'#bpm']]},
+ {id:'bigkeys',t:'Make the keyboard keys bigger',k:'bigger keys larger zoom keyboard size small',steps:[
+  ['In the Keyboard tab, choose “1 octave” under Show.',()=>openLow('kb'),'#kbRange'],
+  ['Press Key size + or pinch on the keys.',()=>openLow('kb'),'#kbZp']]},
+ {id:'hide',t:'Hide the keyboard or the bottom panel',k:'hide close keyboard panel get rid toggle away',steps:[
+  ['Press the Keyboard button on the toolbar again to switch the keyboard off.',null,'.tbb[data-act=kbtoggle]'],
+  ['To hide the whole bottom panel, press “Hide panel” at the right of the tabs. Click any tab to bring it back.',null,'#lowToggle']]},
+ {id:'mic',t:'The microphone does not work',k:'microphone mic not working blocked permission error denied',steps:[
+  ['Inside Claude’s viewer the microphone is always blocked. Use your website or the Soundwerx app file instead.',null,null],
+  ['If the browser asked and you clicked Block, click the icon at the left of the address bar and set Microphone to Allow.',null,null],
+  ['Check the Input menu shows your microphone and not Keyboard.',null,'#inSel']]},
+ {id:'stereo',t:'Record in stereo',k:'stereo mono channels',steps:[['Make sure Stereo is on (blue) next to the Input menu. You need a stereo microphone or audio interface.',null,'#bStereo']]},
+ {id:'markers',t:'Split a recording into separate files',k:'markers regions split export lines dialogue separate files',steps:[
+  ['Move the playhead to where each part starts and press M to add a marker.',null,'#ruler'],
+  ['Open the Markers tab, rename them, and press “Export regions”.',()=>openLow('mk'),'#rgExp']]},
+ {id:'new',t:'Start a new empty project',k:'new project empty start fresh clear',steps:[['Press New on the toolbar. Save first if you want to keep the current one.',null,'.tbb[data-act=new]']]}
+];
+const SYN={sing:'voice',singing:'voice',vocal:'voice',vocals:'voice',vox:'voice',sampler:'sample',sampling:'sample',sampled:'sample',instrument:'sound',instruments:'sound',sounds:'sound',keys:'keyboard',controller:'midi',remove:'delete',erase:'delete',rid:'delete',trash:'delete',louder:'volume',quieter:'volume',loud:'volume',echo:'reverb',faster:'speed',slower:'speed',higher:'pitch',lower:'pitch',deeper:'pitch',mic:'microphone',tune:'autotune',tuning:'autotune','auto-tune':'autotune',mistake:'undo',recording:'record',recorded:'record',hear:'sound',notes:'note',clips:'clip',tracks:'track',effects:'effects',plugins:'plugin',bigger:'bigger',close:'hide',toggle:'hide'};
+const norm=w=>{w=w.toLowerCase().replace(/[^a-z0-9-]/g,'');if(SYN[w])return SYN[w];if(w.length>4&&w.endsWith('ing'))w=w.slice(0,-3);else if(w.length>3&&w.endsWith('s'))w=w.slice(0,-1);return SYN[w]||w};
+const STOP=new Set(['i','a','an','the','to','my','me','it','on','in','of','and','how','do','can','want','with','is','be','what','for','this','that','use','get','make','so','as','at','or','some','would','like','into','from','up']);
+let GIDF=null;
+function guideSearch(q){const toks=q.split(/\s+/).map(norm).filter(w=>w&&!STOP.has(w));if(!toks.length)return[];
+ if(!GIDF){GIDF={};for(const g of GUIDES){const ws=new Set([...g.k.split(' '),...g.t.split(/\s+/)].map(norm));for(const w of ws)GIDF[w]=(GIDF[w]||0)+1}}
+ const idf=w=>Math.log(1+GUIDES.length/(GIDF[w]||1));
+ return GUIDES.map(g=>{const kw=new Set(g.k.split(' ').map(norm)),tw=new Set(g.t.split(/\s+/).map(norm));let sc=0;for(const w of toks){if(kw.has(w))sc+=3*idf(w);if(tw.has(w))sc+=2*idf(w);else if(w.length>=4&&[...kw].some(k=>k.startsWith(w)||w.startsWith(k)))sc+=0.5}return{g,sc}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,6).map(x=>x.g)}
+function guideList(items,head){$('#helpBody').innerHTML=(head?`<p class="info">${esc(head)}</p>`:'')+`<div class="hlist">${items.map(g=>`<button class="hitem" data-g="${g.id}">${esc(g.t)}</button>`).join('')}</div>`}
+function guideShow(id){const g=GUIDES.find(x=>x.id===id);if(!g)return;let cur=0;
+ const render=()=>{$('#helpBody').innerHTML=`<button class="b sm" id="hBack">← All topics</button><h3 class="ht">${esc(g.t)}</h3><ol class="hsteps">${g.steps.map(([txt,act,sel],i)=>`<li class="${i<cur?'done':i===cur?'now':''}"><span>${esc(txt)}</span>${act||sel?`<button class="b sm" data-s="${i}">Show me</button>`:''}</li>`).join('')}</ol><div class="bar"><button class="b sm" id="hPrev"${cur?'':' disabled'}>Back</button><button class="b sm on" id="hNext">${cur<g.steps.length-1?'Next step':'Done'}</button></div>`;
+  $('#hBack').onclick=()=>guideHome();$('#hPrev').onclick=()=>{cur=Math.max(0,cur-1);render();go(cur)};$('#hNext').onclick=()=>{if(cur<g.steps.length-1){cur++;render();go(cur)}else{guideHome();msg('Nice work.')}};
+  $$('#helpBody [data-s]').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;render();go(cur)})};
+ const go=i=>{const[,act,sel]=g.steps[i];try{act&&act()}catch{}if(sel)setTimeout(()=>{hl(sel);guideScroll()},act?120:0);else setTimeout(guideScroll,0)};
+ render();go(0);
+}
+function guideScroll(){const li=$('#helpBody li.now');if(li)li.scrollIntoView({block:'nearest'})}
+function guideHome(){$('#helpQ').value='';guideList(GUIDES.slice(0,10),'Type what you want to do, or pick a topic:');$('#helpQ').focus()}
+function openGuide(id){$('#help').hidden=false;if(id)guideShow(id);else guideHome()}
+$('#helpQ').addEventListener('input',e=>{const q=e.target.value.trim();if(!q)return guideHome();const r=guideSearch(q);r.length?guideList(r,'Best matches:'):guideList(GUIDES,'No exact match. Here is everything I can guide you through:')});
+$('#helpQ').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('#helpBody .hitem');if(f)f.click()}if(e.key==='Escape')$('#help').hidden=true;e.stopPropagation()});
+$('#helpBody').addEventListener('click',e=>{const b=e.target.closest('.hitem');if(b)guideShow(b.dataset.g)});
+$('#helpX').onclick=()=>$('#help').hidden=true;
+
+/* ---------- panel and keyboard toggles ---------- */
+let lastTab='edit';
+function lowCollapse(on){const l=$('.low');if(on===l.classList.contains('collapsed'))return;l.classList.toggle('collapsed',on);$('#lowToggle').textContent=on?'Show panel ▴':'Hide panel ▾';if(on){kbPanic();stopLiveLoop()}else{const cur=$('.tabs [aria-selected=true]')?.dataset.tab;if(cur)tab(cur)}}
+$('#lowToggle').onclick=()=>lowCollapse(!$('.low').classList.contains('collapsed'));
+const kbShown=()=>!$('#p-kb').hidden&&!$('.low').classList.contains('collapsed');
+function kbToggle(){if(kbShown())tab(lastTab&&lastTab!=='kb'?lastTab:'edit');else openLow('kb')}
 
 $('#kbEdit').onclick=()=>tab('roll');
 $('#tracks').addEventListener('dblclick',e=>{const el=e.target.closest('.clip');if(!el)return;const c=findClip(+el.dataset.c);if(c?.midi){selectClip(c);tab('roll')}});
@@ -1667,7 +1915,7 @@ function delTrack(t){if(!t)return msg('Select a track first');pushUndo();halt();
 function clearProject(){halt();tracks=[];markers=[];cycle={on:false,a:0,b:0};selT=selC=null;selA=selB=0;playhead=0;$('#pname').value='Untitled project';dirty=true}
 function syncToggles(){[['#bMetro',metro],['#bSnap',snap],['#bCycle',cycle.on],['#bMon',monitor],['#bPrint',printFx]].forEach(([id,v])=>$(id).classList.toggle('on',!!v))}
 let ctxMarker=null,ctxT=0;
-const SHORTCUTS=[['Space','Play / pause'],['R','Record on the armed track'],['Home','Go to start'],['C','Cycle on/off'],['M','Add marker'],['Keyboard tab','Z to M and Q to I rows play notes, ← → octave, hold Tab to sustain'],['Piano Roll tab','Delete, ↑ ↓ transpose, ← → nudge, Q quantize, V pointer, P pencil, E eraser'],['S','Split clip at playhead'],['Delete','Delete selected range, clip, or track'],['Ctrl+Delete','Delete track'],['Ctrl+Z / Ctrl+Shift+Z','Undo / redo'],['Ctrl+X / C / V','Cut / copy / paste'],['Ctrl+A','Select whole clip'],['Ctrl+D','Duplicate clip'],['Esc','Deselect / close menu'],['Ctrl+S','Save project'],['Ctrl+Shift+S','Save project as'],['Ctrl+O','Open project'],['Ctrl+I','Import audio'],['Ctrl+E','Export mix'],['Shift+T','New track'],['+ / − / F','Zoom in / out / to fit'],['Right-click','Menu for a clip, track, lane or ruler']];
+const SHORTCUTS=[['Space','Play / pause'],['R','Record on the armed track'],['Home','Go to start'],['C','Cycle on/off'],['M','Add marker'],['Keyboard tab','Z to M and Q to I rows play notes, ← → octave, hold Tab to sustain'],['Piano Roll tab','Delete, ↑ ↓ transpose, ← → nudge, Q quantize, V pointer, P pencil, E eraser'],['S','Split clip at playhead'],['Delete','Delete selected range, clip, or track'],['Ctrl+Delete','Delete track'],['Ctrl+Z / Ctrl+Shift+Z','Undo / redo'],['Ctrl+X / C / V','Cut / copy / paste'],['Ctrl+A','Select whole clip'],['Ctrl+D','Duplicate clip'],['Esc','Deselect / close menu'],['Ctrl+S','Save project'],['Ctrl+Shift+S','Save project as'],['Ctrl+O','Open project'],['Ctrl+I','Import audio'],['Ctrl+E','Export mix'],['Shift+T','New track'],['+ / − / F','Zoom in / out / to fit'],['F1','Guide me: type what you want to do'],['Right-click','Menu for a clip, track, lane or ruler']];
 const ACT={
  new:async()=>{if(!await ask({title:'Start a new project?',body:'This clears all tracks, clips and markers. Undo can bring them back until you close the page. Use File > Save project first if you want a file copy.',ok:'New project'}))return;pushUndo();clearProject();const t=addTrack('Vocal');t.arm=true;selT=t.id;renderAll();msg('New empty project')},
  sample:async()=>{pushUndo();clearProject();await demo();msg('Sample session loaded')},
@@ -1717,6 +1965,7 @@ const ACT={
  delmarkers:()=>{if(!markers.length)return msg('No markers');pushUndo();markers=[];renderArr();renderMarkers();msg('All markers deleted')},
  clearcycle:()=>{cycle={on:false,a:0,b:0};dirty=true;syncToggles();drawRuler();restart()},
  dlapp:()=>downloadApp(),howrec:()=>howToRecord(),
+ kbtoggle:()=>kbToggle(),mysound:()=>{openLow('kb');openGuide('sample')},guide:()=>openGuide(),smprec:()=>{openLow('kb');smpRecord()},smpclip:()=>{openLow('kb');smpFromClip()},hidepanel:()=>lowCollapse(!$('.low').classList.contains('collapsed')),
  shortcuts:()=>ask({title:'Keyboard shortcuts',html:true,cancel:null,ok:'Close',body:'<table>'+SHORTCUTS.map(([k,d])=>`<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(d)}</td></tr>`).join('')+'</table>'}),
  aboutplugins:()=>ask({title:'About plugins',cancel:null,ok:'Close',body:'Every track has a chain of plugins (Plugins tab). The built-in ones include EQ, compressor, auto-tune, live pitch, reverb, delay and more. You can also write your own in JavaScript under Effects > Your own plugins, either from Web Audio nodes or as an AudioWorklet that processes every sample. Browsers cannot load VST or AU plugins.'}),
 };
@@ -1726,16 +1975,16 @@ const EN={undo:()=>undoS.length>0,redo:()=>redoS.length>0,cut:()=>!!C()&&hasSel(
  delempty:()=>tracks.some(t=>!t.clips.length),delalltracks:()=>tracks.length>0,split:inClip,trim:()=>!!C()&&hasSel(),dup:()=>!!C(),norm:()=>!!C(),fadein:()=>!!C(),fadeout:()=>!!C(),rev:()=>!!C(),bounce:()=>!!C(),
  renameclip:()=>!!C(),kbrer:()=>!!C()?.midi,kbq:()=>!!C()?.midi,deltakes:()=>!!C()?.takes,expclip:()=>!!C(),closevid:()=>!!video,regions:()=>markers.length>0,delmarkers:()=>markers.length>0,mkrename:()=>!!ctxMarker,mkdel:()=>!!ctxMarker,
  clearcycle:()=>cycle.b>cycle.a,learn:()=>!!C()&&hasSel(),denoise:()=>!!C()&&!!noiseProf,dehum:()=>!!C(),autotune:()=>!!T(),livepitch:()=>!!T(),addopto:()=>!!T(),addlim:()=>!!T(),addddelay:()=>!!T(),export:()=>contentEnd()>0,stop:()=>playing||playhead>0};
-const CK={cycle:()=>cycle.on,metro:()=>metro,snap:()=>snap,monitor:()=>monitor,printfx:()=>printFx,wave:()=>edView==='wave',spec:()=>edView==='spec',arm:()=>!!T()?.arm,insttoggle:()=>!!T()?.inst,mute:()=>!!T()?.mute,solo:()=>!!T()?.solo};
+const CK={kbtoggle:()=>kbShown(),hidepanel:()=>$('.low').classList.contains('collapsed'),cycle:()=>cycle.on,metro:()=>metro,snap:()=>snap,monitor:()=>monitor,printfx:()=>printFx,wave:()=>edView==='wave',spec:()=>edView==='spec',arm:()=>!!T()?.arm,insttoggle:()=>!!T()?.inst,mute:()=>!!T()?.mute,solo:()=>!!T()?.solo};
 const MENUS=[
  ['File',[['New project…','new','Ctrl+Alt+N'],['New from sample','sample'],'-',['Open project…','open','Ctrl+O'],['Save project','save','Ctrl+S'],['Save project as…','saveas','Ctrl+Shift+S'],'-',['Import audio…','import','Ctrl+I'],['Load video…','video'],['Close video','closevid'],'-',['Export mix…','export','Ctrl+E'],['Export selected clip…','expclip'],['Export marker regions…','regions'],'-',['Download the app (for mic recording)…','dlapp'],'-',['Clear autosaved session…','clearsave',null,1]]],
  ['Edit',[['Undo','undo','Ctrl+Z'],['Redo','redo','Ctrl+Shift+Z'],'-',['Cut','cut','Ctrl+X'],['Copy','copy','Ctrl+C'],['Paste','paste','Ctrl+V'],['Delete','delete','Del',1],'-',['Select whole clip','selall','Ctrl+A'],['Deselect','deselect','Esc'],'-',['Delete selected range','delsel',null,1],['Delete clip','delclip',null,1],['Delete track','deltrack','Ctrl+Del',1]]],
  ['Track',[['New track','newtrack','Shift+T'],['Duplicate track','duptrack'],['Rename track','renametrack'],'-',['Record arm','arm'],['Keyboard track (Record captures the keyboard)','insttoggle'],['Mute','mute'],['Solo','solo'],'-',['Remove all plugins','clearplugins',null,1],['Delete all clips on track','delclipsontrack',null,1],['Delete track','deltrack','Ctrl+Del',1],['Delete empty tracks','delempty',null,1],['Delete all tracks…','delalltracks',null,1]]],
  ['Clip',[['Split at playhead','split','S'],['Trim to selection','trim'],['Duplicate','dup','Ctrl+D'],['Rename…','renameclip'],'-',['Normalize','norm'],['Fade in','fadein'],['Fade out','fadeout'],['Reverse','rev'],['Bounce with track FX','bounce'],'-',['Edit notes (piano roll)','tab-roll'],['Re-render keyboard clip with current sound','kbrer'],['Quantize keyboard clip to 1/16','kbq'],'-',['Keep current take, delete others','deltakes',null,1],['Delete clip','delclip','Del',1]]],
- ['Effects',[['Add opto compressor (LA-2A style)','addopto'],['Add limiter','addlim'],['Add digital delay','addddelay'],'-',['Add auto-tune','autotune'],['Add live pitch shifter','livepitch'],['Speed and pitch…','speedpitch'],['Add plugin…','addplugin'],['Your own plugins…','manageplugins'],'-',['Learn noise from selection','learn'],['Reduce noise','denoise'],['Remove hum','dehum'],'-',['Remove all plugins from track','clearplugins',null,1]]],
- ['View',[['Keyboard','tab-kb'],['Piano roll','tab-roll'],['Editor','tab-edit'],['Voice FX & Auto-tune','tab-voice'],['Plugins','tab-fx'],['Mixer','tab-mix'],['Markers','tab-mk'],'-',['Waveform','wave'],['Spectral','spec'],'-',['Zoom in','zin','+'],['Zoom out','zout','−'],['Zoom to fit','zfit','F']]],
+ ['Effects',[['Record a sound to play on the keyboard','smprec'],['Turn selected clip into a keyboard sound','smpclip'],'-',['Add opto compressor (LA-2A style)','addopto'],['Add limiter','addlim'],['Add digital delay','addddelay'],'-',['Add auto-tune','autotune'],['Add live pitch shifter','livepitch'],['Speed and pitch…','speedpitch'],['Add plugin…','addplugin'],['Your own plugins…','manageplugins'],'-',['Learn noise from selection','learn'],['Reduce noise','denoise'],['Remove hum','dehum'],'-',['Remove all plugins from track','clearplugins',null,1]]],
+ ['View',[['Keyboard (on/off)','kbtoggle'],['Hide bottom panel','hidepanel'],['Piano roll','tab-roll'],['Editor','tab-edit'],['Voice FX & Auto-tune','tab-voice'],['Plugins','tab-fx'],['Mixer','tab-mix'],['Markers','tab-mk'],'-',['Waveform','wave'],['Spectral','spec'],'-',['Zoom in','zin','+'],['Zoom out','zout','−'],['Zoom to fit','zfit','F']]],
  ['Transport',[['Play / pause','play','Space'],['Stop','stop'],['Record','rec','R'],['Go to start','start','Home'],'-',['Cycle','cycle','C'],['Metronome click','metro'],['Snap to beats','snap'],['Monitor input','monitor'],['Record with FX','printfx'],'-',['Add marker','marker','M'],['Delete all markers','delmarkers',null,1],['Clear cycle area','clearcycle']]],
- ['Help',[['How to record with a microphone','howrec'],['Keyboard shortcuts','shortcuts','?'],['About plugins','aboutplugins']]]
+ ['Help',[['Guide me: type what you want to do','guide','F1'],['How to record with a microphone','howrec'],['Keyboard shortcuts','shortcuts','?'],['About plugins','aboutplugins']]]
 ];
 const ICONS={new:'<path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4"/>',open:'<path d="M2 5h6l2 2h8v10H2z"/>',save:'<path d="M3 3h11l3 3v11H3z"/><path d="M6 3v4h7V3M6 17v-5h8v5"/>',
  import:'<path d="M10 3v10M6 9l4 4 4-4M3 15v2h14v-2"/>',export:'<path d="M10 13V3M6 7l4-4 4 4M3 15v2h14v-2"/>',video:'<rect x="2" y="5" width="11" height="10" rx="1"/><path d="M13 9l5-3v8l-5-3"/>',
@@ -1745,14 +1994,14 @@ const ICONS={new:'<path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4"/>',open:'<path
  split:'<path d="M10 2v16M3 7v6M6 5v10M14 5v10M17 7v6"/>',trim:'<path d="M7 3H4v14h3M13 3h3v14h-3M8 10h4"/>',dup:'<rect x="2" y="7" width="9" height="9" rx="1"/><rect x="9" y="3" width="9" height="9" rx="1"/>',
  addtrack:'<path d="M3 5h10M3 10h8M3 15h6M15 11v7M11.5 14.5h7"/>',deltrack:'<path d="M3 5h10M3 10h8M3 15h6M12 13l5 5M17 13l-5 5"/>',
  marker:'<path d="M5 18V3M5 3h10l-3 4 3 4H5"/>',autotune:'<path d="M2 14c3 0 3-8 6-8s3 8 6 8 2-4 4-4"/><path d="M2 10h16" stroke-dasharray="2 2"/>',
- zin:'<circle cx="8" cy="8" r="5"/><path d="M12 12l6 6M6 8h4M8 6v4"/>',zout:'<circle cx="8" cy="8" r="5"/><path d="M12 12l6 6M6 8h4"/>',fit:'<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>',keys:'<rect x="2" y="4" width="16" height="12" rx="1"/><path d="M6 10v6M10 10v6M14 10v6"/><path d="M5 4v6h2V4M9 4v6h2V4M13 4v6h2V4" fill="currentColor"/>'};
-const TOOLS=[['new','New','new'],['open','Open','open'],['save','Save','save'],'|',['import','Import','import'],['video','Video','video'],['export','Export','export'],'|',['undo','Undo','undo'],['redo','Redo','redo'],'|',['cut','Cut','cut'],['copy','Copy','copy'],['paste','Paste','paste'],['delete','Delete','delete',1],'|',['split','Split','split'],['trim','Trim','trim'],['dup','Duplicate','dup'],'|',['addtrack','Add track','newtrack'],['deltrack','Del track','deltrack',1],'|',['marker','Marker','marker'],['autotune','Auto-tune','autotune'],['keys','Keyboard','tab-kb']];
+ zin:'<circle cx="8" cy="8" r="5"/><path d="M12 12l6 6M6 8h4M8 6v4"/>',zout:'<circle cx="8" cy="8" r="5"/><path d="M12 12l6 6M6 8h4"/>',fit:'<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>',sampler:'<rect x="7" y="2" width="6" height="10" rx="3"/><path d="M4 9a6 6 0 0012 0M10 15v3M7 18h6"/>',help:'<circle cx="10" cy="10" r="8"/><path d="M7.5 7.6a2.5 2.5 0 014.9.6c0 1.8-2.4 2-2.4 3.6M10 14.4v.4"/>',keys:'<rect x="2" y="4" width="16" height="12" rx="1"/><path d="M6 10v6M10 10v6M14 10v6"/><path d="M5 4v6h2V4M9 4v6h2V4M13 4v6h2V4" fill="currentColor"/>'};
+const TOOLS=[['new','New','new'],['open','Open','open'],['save','Save','save'],'|',['import','Import','import'],['video','Video','video'],['export','Export','export'],'|',['undo','Undo','undo'],['redo','Redo','redo'],'|',['cut','Cut','cut'],['copy','Copy','copy'],['paste','Paste','paste'],['delete','Delete','delete',1],'|',['split','Split','split'],['trim','Trim','trim'],['dup','Duplicate','dup'],'|',['addtrack','Add track','newtrack'],['deltrack','Del track','deltrack',1],'|',['marker','Marker','marker'],['autotune','Auto-tune','autotune'],['keys','Keyboard','kbtoggle'],['sampler','Sampler','mysound'],'|',['help','Guide me','guide']];
 const KEYOF={};MENUS.forEach(m=>m[1].forEach(it=>{if(it!=='-'&&it[2])KEYOF[it[1]]=it[2]}));
 const TIPS={delete:'Delete the selected range, clip, or track',deltrack:'Delete the selected track',split:'Split the clip at the playhead',trim:'Keep only the selected range',autotune:'Add auto-tune to the selected track',zfit:'Zoom to fit all clips'};
 $('#toolbar').innerHTML=TOOLS.map(t=>t==='|'?'<span class="tbsep" role="separator"></span>':`<button class="tbb${t[3]?' dg':''}" data-act="${t[2]}" title="${esc((TIPS[t[2]]||t[1])+(KEYOF[t[2]]?' ('+KEYOF[t[2]]+')':''))}"><svg viewBox="0 0 20 20" aria-hidden="true">${ICONS[t[0]]}</svg>${t[1]}</button>`).join('');
 $('#toolbar').onclick=e=>{const b=e.target.closest('.tbb');if(b&&!b.disabled)run(b.dataset.act)};
 function run(a){const f=ACT[a];if(!f)return;if(EN[a]&&!EN[a]())return msg('Not available right now');Promise.resolve(f()).finally(()=>setTimeout(refreshUI,30))}
-function refreshUI(){$$('.tbb').forEach(b=>{const f=EN[b.dataset.act];b.disabled=f?!f():false});syncToggles()}
+function refreshUI(){$$('.tbb').forEach(b=>{const f=EN[b.dataset.act];b.disabled=f?!f():false});const k=$('.tbb[data-act=kbtoggle]');if(k)k.classList.toggle('act',kbShown());syncToggles()}
 setInterval(refreshUI,300);
 
 /* ---------- menus ---------- */
@@ -1792,7 +2041,7 @@ document.addEventListener('keydown',e=>{
  if(!$('#modal').hidden||e.target.closest('input,textarea,select'))return;
  const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey,sh=e.shiftKey;let a=null;
  if(k==='escape'){if(!$('#menu').hidden)closeMenu();else a='deselect'}
- else if(k===' ')a='play';
+ else if(k===' ')a='play';else if(k==='f1')a='guide';
  else if(mod){a={z:sh?'redo':'undo',y:'redo',s:sh?'saveas':'save',o:'open',i:'import',e:'export',x:'cut',c:'copy',v:'paste',a:'selall',d:'dup',delete:'deltrack',backspace:'deltrack'}[k]||null;if(k==='n'&&e.altKey)a='new'}
  else a={r:'rec',home:'start',delete:'delete',backspace:'delete',s:'split',m:'marker',c:'cycle',f:'zfit','+':'zin','=':'zin','-':'zout','?':'shortcuts',t:sh?'newtrack':null}[k]||null;
  if(a){e.preventDefault();run(a)}
