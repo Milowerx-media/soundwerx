@@ -1,5 +1,7 @@
 # Soundwerx
 
+**Current version: 1.19** (November 29, 2026). The version number shows at the top right of the app; click it to see what's new.
+
 A recording studio that runs in your web browser. It mixes the multitrack layout of Logic Pro with the waveform editing of Adobe Audition, and needs no installation.
 
 ## Features
@@ -10,7 +12,7 @@ A recording studio that runs in your web browser. It mixes the multitrack layout
 - **Clean-up tools**: noise reduction and hum removal
 - **Voice effects**: speed up or slow down (with or without changing pitch), pitch shift, auto-tune, and live voice characters such as robot, telephone and chipmunk
 - **Plugins on every track**: EQ, opto compressor (LA-2A style), limiter, digital delay, reverb, distortion, chorus and more, plus your own plugins written in JavaScript
-- **Playable keyboard** with 54 sounds (pianos, organs, synths, pads, choirs, winds, strings, brass, mallets, bells and a drum kit); play it with touch, mouse, your computer keyboard or a USB MIDI keyboard
+- **Playable keyboard** with 54 sounds (pianos, organs, synths, pads, choirs, winds, strings, brass, mallets, bells and a drum kit), plus **Save as** to keep your own custom sounds; play it with touch, mouse, your computer keyboard or a USB MIDI keyboard
 - **My sounds**: record your voice (or use any clip) and play it on the keyboard as an instrument, looping while you hold a key
 - **Piano roll** to fix, move, add and delete recorded notes
 - **Guide me**: type what you want to do and get step-by-step help that points at the right buttons

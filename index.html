@@ -6,11 +6,6 @@
 <meta name="description" content="Soundwerx: a browser recording studio with multitrack recording, editing, effects, auto-tune, a playable keyboard and a piano roll.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Soundwerx">
-
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -115,7 +110,7 @@ td input{width:100%;background:#0d0e10;border:1px solid var(--line);border-radiu
 .vh b{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vidp video{flex:1;width:100%;min-height:0;background:#000;object-fit:contain;display:block}
 .menubar{grid-row:1;display:flex;align-items:center;gap:2px;padding:2px 8px;background:#1a1b1e;border-bottom:1px solid var(--line);overflow-x:auto}
-#mbItems{display:flex;gap:2px;flex:none}.mbi,.mb-right,.tabs button,.tbsep{flex:none}
+#mbItems{display:flex;gap:2px;flex:none}.verchip{border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:6px;padding:3px 8px;font-size:13px;cursor:pointer;white-space:nowrap;flex:none}.verchip:hover{color:var(--ink);border-color:#4a4e56}.mbi,.mb-right,.tabs button,.tbsep{flex:none}
 .mbi{border:0;background:transparent;padding:6px 11px;border-radius:6px;cursor:pointer;min-height:34px;font-weight:500;white-space:nowrap}
 .mbi:hover,.mbi[aria-expanded=true]{background:var(--pan2)}
 .mb-right{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px;padding-left:12px}
@@ -177,9 +172,13 @@ td input{width:100%;background:#0d0e10;border:1px solid var(--line);border-radiu
 .bb i.ind{width:35%;animation:bslide 1.1s ease-in-out infinite}@keyframes bslide{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
 #busyPct{color:var(--mut);font-size:13px;min-width:3em;text-align:right}
 @media(prefers-reduced-motion:reduce){#msg{transition:none}.bb i.ind{animation:none;width:100%;opacity:.55}}
+
+/* stop long-press text selection, look-up and search popups while playing */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 </style></head><body>
 <div class="app">
-<nav class="menubar" aria-label="Main menu"><div id="mbItems" role="menubar"></div><span class="mb-right"><label for="pname">Project</label><input id="pname" class="txt" value="Untitled project"></span></nav>
+<nav class="menubar" aria-label="Main menu"><div id="mbItems" role="menubar"></div><span class="mb-right"><button class="verchip" id="verChip" title="About Soundwerx and what is new">v—</button><label for="pname">Project</label><input id="pname" class="txt" value="Untitled project"></span></nav>
 <div class="toolbar" id="toolbar" role="toolbar" aria-label="Tools"></div>
 <header class="tp">
  <div class="grp" role="group" aria-label="Transport">
@@ -291,7 +290,7 @@ td input{width:100%;background:#0d0e10;border:1px solid var(--line);border-radiu
  <div class="pane" id="p-kb" hidden>
   <div class="bar" id="smpBar"><span class="lbl" style="font-size:13px;color:var(--ink)">Play your own voice or sound on the keys:</span><button class="b recb" id="smpRec" title="Record your voice or any sound and play it on the keys">● Record a sound</button><button class="b" id="smpClip" title="Turn the selected clip, or the part you selected in the Editor, into a keyboard sound">Use selected clip</button>
    <span class="smpOnly sep" hidden></span><button class="b sm smpOnly" id="smpLoop" hidden title="Loop the sound for as long as you hold a key">Loop while held</button><span class="smpOnly lbl" hidden>Tune</span><button class="b sm smpOnly" id="smpTd" hidden aria-label="Tune down a semitone">−</button><output class="smpOnly" id="smpRoot" hidden></output><button class="b sm smpOnly" id="smpTu" hidden aria-label="Tune up a semitone">+</button><button class="b sm smpOnly" id="smpDel" hidden>Delete sound</button></div>
-    <div class="bar"><span class="lbl">Sound</span><select class="sel" id="kbPre" aria-label="Instrument sound"></select>
+    <div class="bar"><span class="lbl">Sound</span><select class="sel" id="kbPre" aria-label="Instrument sound"></select><button class="b sm" id="kbSaveAs" title="Save these settings as your own sound">Save as…</button><button class="b sm" id="kbUpd" hidden title="Save your changes into this preset">Update</button><button class="b sm" id="kbDelP" hidden>Delete preset</button>
    <label class="ck">Volume <input type="range" id="kbVol" min="-30" max="6" step="0.5" value="0" style="width:84px"></label>
    <label class="ck">Brightness <input type="range" id="kbBr" min="0" max="1" step="0.01" value="0.5" style="width:84px"></label>
    <label class="ck">Attack <input type="range" id="kbAt" min="0" max="2000" step="1" value="0" style="width:84px"><output id="kbAtO"></output></label>
@@ -539,6 +538,16 @@ return {
 };</script>
 <script>
 {
+const APP_VERSION='1.19',APP_DATE='November 29, 2026';
+const CHANGES=[
+ ['1.19','Piano and other sounds no longer distort on chords (each sound is level matched, with a safety limiter). Recorded sounds are trimmed of mic hiss and silence so they start right away and sound clearer. Long press or right click on the keys no longer opens search or look up popups. Fixed FM sounds with tremolo that could fail to play.'],
+ ['1.18','Version number and About box. Recordings no longer play back quieter: the microphone is released when you stop recording, and one-sided microphones are centred.'],
+ ['1.17','Save as: keep your own custom sounds under My presets.'],
+ ['1.16','54 sounds, the Guide me window, the Keyboard on/off button, the Sampler button and Hide panel.'],
+ ['1.15','A Turn on sound prompt when a MIDI keyboard plays before the page is clicked.'],
+ ['1.14','My sounds sampler (play your voice on the keys), stereo recording, and Loop live for speed and pitch.'],
+ ['1.13','Input menu that remembers your choice, MIDI keyboards connect at startup, and progress bars.'],
+ ['1.12','Renamed to Soundwerx.']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -728,7 +737,7 @@ function buildChain(c,t,isLive){
 }
 function build(c,from,to,base,only=null,clicks=false){
  const isLive=c===ctx,g={master:c.createGain(),tracks:{},srcs:[]};g.master.gain.value=dbg(masterVol);
- const an=c.createAnalyser();an.fftSize=1024;g.master.connect(an);an.connect(c.destination);g.an=an;
+ const an=c.createAnalyser(),ml=c.createDynamicsCompressor();ml.threshold.value=-1.5;ml.knee.value=2;ml.ratio.value=20;ml.attack.value=0.001;ml.release.value=0.12;an.fftSize=1024;g.master.connect(ml);ml.connect(an);an.connect(c.destination);g.an=an;
  for(const t of tracks){
   if(only&&t.id!==only)continue;
   const ch=buildChain(c,t,isLive),tg=c.createGain(),pn=c.createStereoPanner(),tan=c.createAnalyser();tg.gain.value=tgVal(t,only);pn.pan.value=t.pan;tan.fftSize=512;
@@ -802,7 +811,7 @@ async function startRec(){
  if(monitor||printFx){chain=buildChain(ctx,t,true);src.connect(chain.inp);
   if(monitor){mon=ctx.createGain();mon.gain.value=dbg(t.vol);chain.out.connect(mon);mon.connect(ctx.destination)}
   if(printFx){dest=ctx.createMediaStreamDestination();chain.out.connect(dest)}}
- const mr=new MediaRecorder(dest?dest.stream:stream),chunks=[];
+ let mr;try{mr=new MediaRecorder(dest?dest.stream:stream,{audioBitsPerSecond:256000})}catch{mr=new MediaRecorder(dest?dest.stream:stream)}const chunks=[];
  if(cycle.on&&cycle.b-cycle.a>0.05)playhead=cycle.a;
  selA=selB=0;await play(false);
  mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
@@ -812,11 +821,11 @@ async function startRec(){
  recording=true;setPlayIcon();msg('Recording on '+t.name+(live.loop?'. Each cycle pass becomes a take.':''));
 }
 function stopRec(){recording=false;try{rec.mr.stop()}catch{}setPlayIcon()}
-async function finishRec(r,chunks){
+async function finishRec(r,chunks){releaseMic();
  for(const n of[r.src,r.chain?.out,r.mon])try{n&&n.disconnect()}catch{}
  $$('.recclip').forEach(e=>e.remove());rec=null;
  let buf;try{buf=await withBusy('Saving recording',async()=>ctx.decodeAudioData(await new Blob(chunks).arrayBuffer()))}catch(e){return msg('Could not read the recording')}
- let ch=chans(buf).map(d=>d.slice()),start=r.from+r.offset;
+ releaseMic();let ch=chans(buf).map(d=>d.slice()),start=r.from+r.offset;const os=fixOneSided(ch);ch=os.ch;
  if(r.offset<0){const k=Math.min(ch[0].length-1,Math.round(-r.offset*SR));ch=ch.map(d=>d.slice(k));start=r.from}
  pushUndo();const t=r.t,name=t.name+' take '+(++takeN);let cl;
  if(r.loop){const L=Math.round((r.loop.b-r.loop.a)*SR),lead=Math.max(0,Math.round((start-r.loop.a)*SR));
@@ -825,7 +834,7 @@ async function finishRec(r,chunks){
   cl=takes.length>1?{id:nid(),name,start:r.loop.a,takes,take:takes.length-1,buf:takes[takes.length-1]}:{id:nid(),name,start:r.loop.a,buf:fromChans(ch.map(d=>d.slice(0,Math.min(d.length,L))))};
  }else cl={id:nid(),name,start,buf:fromChans(ch)};
  t.clips.push(cl);selC=cl.id;selT=t.id;selA=selB=0;resetView();renderAll();
- msg(cl.takes?`Recorded ${cl.takes.length} takes. Pick takes in the Editor.`:`Recorded ${cl.buf.duration.toFixed(1)} s${r.cc?(r.cc>1?' in stereo':' in mono'):''}`+(r.fx?' with effects. The track plugins will apply again on playback; bypass them if you want them once.':''));
+ msg(cl.takes?`Recorded ${cl.takes.length} takes. Pick takes in the Editor.`:`Recorded ${cl.buf.duration.toFixed(1)} s${os.fixed?' (your mic only sent sound on one side, so it was centred)':r.cc?(r.cc>1?' in stereo':' in mono'):''}`+(r.fx?' with effects. The track plugins will apply again on playback; bypass them if you want them once.':''));
 }
 
 /* ---------- import / export / zip ---------- */
@@ -880,15 +889,16 @@ async function exportRegions(){
 const bufIds=new WeakMap();let bufSeq=0;const bufId=b=>{let id=bufIds.get(b);if(!id){id=Date.now().toString(36)+'-'+(bufSeq++);bufIds.set(b,id)}return id};
 function serialize(){
  const bufs=new Map(),ref=b=>{const id=bufId(b);bufs.set(id,b);return id};
- const json={v:1,name:$('#pname').value,bpm,masterVol,markers:markers.map(m=>({t:m.t,name:m.name})),cycle:{...cycle},
+ const json={v:1,app:APP_VERSION,name:$('#pname').value,bpm,masterVol,markers:markers.map(m=>({t:m.t,name:m.name})),cycle:{...cycle},
   tracks:tracks.map(t=>({inst:!!t.inst,name:t.name,color:t.color,vol:t.vol,pan:t.pan,mute:t.mute,solo:t.solo,arm:t.arm,plugins:t.plugins.map(p=>({type:p.type,vals:p.vals,bypass:p.bypass})),
    clips:t.clips.map(c=>({name:c.name,start:c.start,buf:ref(c.buf),takes:c.takes?c.takes.map(ref):null,take:c.take||0,midi:c.midi||null}))})),
+  presets:userPresets,
   samples:Object.values(kbSamples).map(x=>({id:x.id,name:x.name,root:x.root,detected:x.detected,loop:x.loop,buf:ref(x.buf),lbuf:ref(x.lbuf)})),
   userPlugins:userPl,video:video?{name:video.name,offset:video.offset}:null};
  return{json,bufs:[...bufs]};
 }
 function deserialize(json,getBuf){
- halt();for(const k of Object.keys(kbSamples)){delete KBP['s:'+k];delete kbSamples[k]}for(const x of json.samples||[]){const b=getBuf(x.buf),lb=getBuf(x.lbuf);if(!b)continue;const sm={...x,buf:b,lbuf:lb||b};kbSamples[x.id]=sm;regSample(sm)}if(!KBP[kb.preset])kb.preset='piano';tracks=json.tracks.map(t=>({id:nid(),inst:!!t.inst,name:t.name,color:t.color,vol:t.vol,pan:t.pan,mute:!!t.mute,solo:!!t.solo,arm:!!t.arm,
+ halt();for(const k of Object.keys(kbSamples)){delete KBP['s:'+k];delete kbSamples[k]}for(const x of json.samples||[]){const b=getBuf(x.buf),lb=getBuf(x.lbuf);if(!b)continue;const sm={...x,buf:b,lbuf:lb||b};kbSamples[x.id]=sm;regSample(sm)}for(const u of json.presets||[]){if(!userPresets.some(x=>x.id===u.id))userPresets.push(u)}savePresetsLocal();for(const u of userPresets)regPreset(u);if(!KBP[kb.preset])kb.preset='piano';tracks=json.tracks.map(t=>({id:nid(),inst:!!t.inst,name:t.name,color:t.color,vol:t.vol,pan:t.pan,mute:!!t.mute,solo:!!t.solo,arm:!!t.arm,
   plugins:t.plugins.map(p=>({id:nid(),type:p.type,vals:{...p.vals},bypass:!!p.bypass})),
   clips:t.clips.map(c=>{const o={id:nid(),name:c.name,start:c.start,buf:getBuf(c.buf)};if(c.midi)o.midi=c.midi;if(c.takes){o.takes=c.takes.map(getBuf);o.take=c.take;o.buf=o.takes[c.take]||o.buf}return o}).filter(c=>c.buf)}));
  fillSounds();markers=(json.markers||[]).map(m=>({id:nid(),t:m.t,name:m.name}));cycle=json.cycle||{on:false,a:0,b:0};bpm=json.bpm||100;masterVol=json.masterVol||0;
@@ -1224,7 +1234,11 @@ function renderOC(oc,onP){const len=oc.length,iv=setInterval(()=>onP&&onP(Math.m
 
 /* ---------- input choice ---------- */
 let inChoice=(()=>{try{return localStorage.getItem('studio.input')||''}catch{return''}})(),micStream=null,stereo=(()=>{try{return localStorage.getItem('studio.stereo')!=='0'}catch{return true}})();
-async function getMic(){
+function setSession(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch{}}
+function releaseMic(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}setSession('playback')}
+function fixOneSided(ch){if(ch.length<2)return{ch,fixed:false};const rms=d=>{let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*d[i];return Math.sqrt(s/Math.max(1,d.length/4))};const a=rms(ch[0]),b=rms(ch[1]);
+ if(Math.max(a,b)>1e-4&&Math.min(a,b)<Math.max(a,b)/30){const src=a>=b?ch[0]:ch[1];return{ch:[src,src.slice()],fixed:true}}return{ch,fixed:false}}
+async function getMic(){setSession('play-and-record');
  if(micStream&&micStream.getAudioTracks().some(t=>t.readyState==='live'))return micStream;
  const base={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:stereo?2:1}},dev=inChoice&&inChoice!=='kb'?inChoice:null;
  try{micStream=await navigator.mediaDevices.getUserMedia({audio:dev?{...base,deviceId:{exact:dev}}:base})}
@@ -1258,10 +1272,10 @@ const stopAll=(os,t)=>os.forEach(o=>{try{o.stop(t)}catch{}});
 function vPiano(c,out,f,v,t,P,d){
  const lo=clamp(Math.log2(f/27.5)/7.3,0,1),T=1.2+8*(1-lo),m=c.createGain(),lp=c.createBiquadFilter(),br=brightMul(P.bright),os=[];
  lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(18000,(900+6000*v*v)*br+f*3),t);lp.frequency.setTargetAtTime(Math.min(18000,(500+f*2)*br),t+0.02,0.5+T*0.08);
- m.gain.value=0.22*Math.pow(v,1.3);lp.connect(m);m.connect(out);
+ m.gain.value=0.13*Math.pow(v,1.3);lp.connect(m);m.connect(out);
  const tilt=1.05+(1-v)*0.9;
- for(let n=1;n<=9;n++){const fn=f*n*Math.sqrt(1+0.0004*n*n);if(fn>15000)break;const a=1/Math.pow(n,tilt);
-  for(const dt of(n<=3?[0,(d&&d.det)||1.2]:[0])){const o=c.createOscillator(),g=c.createGain(),amp=a*(dt?0.45:1);o.frequency.value=fn;o.detune.value=dt;
+ for(let n=1;n<=7;n++){const fn=f*n*Math.sqrt(1+0.0004*n*n);if(fn>15000)break;const a=1/Math.pow(n,tilt);
+  for(const dt of(n<=2?[0,(d&&d.det)||1.2]:[0])){const o=c.createOscillator(),g=c.createGain(),amp=a*(dt?0.45:1);o.frequency.value=fn;o.detune.value=dt;
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+0.002+P.attack/1000);g.gain.setTargetAtTime(amp*0.4,t+0.004+P.attack/1000,0.12/(0.6+n*0.3));g.gain.setTargetAtTime(0,t+0.3,T/(2.5*(1+n*0.35)));
    o.connect(g);g.connect(lp);o.start(t);o.stop(t+T*2.2+0.5);os.push(o)}}
  const nz=c.createBufferSource(),bp=c.createBiquadFilter(),ng=c.createGain();nz.buffer=noiseBuf(c);bp.type='bandpass';bp.frequency.value=Math.min(7000,f*5);bp.Q.value=0.8;
@@ -1315,7 +1329,7 @@ function vFM(c,out,f,v,t,P,d){
  const br=brightMul(P.bright),car=c.createOscillator(),mod=c.createOscillator(),mg=c.createGain(),amp=c.createGain(),os=[car,mod];
  car.frequency.value=f;mod.frequency.value=f*d.ratio;const I=f*d.index*br*(0.4+0.6*v);mg.gain.setValueAtTime(I,t);mg.gain.setTargetAtTime(I*(d.isus||0),t,d.idec/3);mod.connect(mg);mg.connect(car.frequency);
  const A=Math.max(0.001,P.attack/1000),pk=0.28*(0.3+0.7*v)*(d.gain||1);amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(pk,t+A);amp.gain.setTargetAtTime(pk*(d.sus||0),t+A,d.adec/3);car.connect(amp);
- let last=amp;if(d.trem){const tg=c.createGain(),l=c.createOscillator(),lg=c.createGain();tg.gain.value=1-d.trem.depth/2;l.frequency.value=d.trem.rate;lg.gain.value=d.trem.depth/2;l.connect(lg);lg.connect(tg.gain);l.start(t);os.push(l);amp.connect(tg);last=tg}
+ let last=amp;if(d.trem){const tg=c.createGain(),l=c.createOscillator(),lg=c.createGain();tg.gain.value=1-d.trem.depth/2;l.frequency.value=d.trem.rate;lg.gain.value=d.trem.depth/2;l.connect(lg);lg.connect(tg.gain);os.push(l);amp.connect(tg);last=tg}
  last.connect(out);os.forEach(o=>{o.start(t);if(!d.sus)o.stop(t+A+d.adec*3+0.5)});
  return{stop(t1){const r=Math.max(0.01,P.release/1000);holdAt(amp.gain,t1);amp.gain.setTargetAtTime(0,t1,r/4);stopAll(os,t1+r*1.6+0.05)}};
 }
@@ -1411,14 +1425,19 @@ const KBP={
  glock:{cat:'Bells',name:'Glockenspiel',fn:vFM,attack:0,release:1200,tail:2,d:{ratio:3.8,index:0.5,idec:0.02,adec:1.3,gain:0.8}},
  drums:{cat:'Drums',name:'Drum kit (C kick, D snare, F♯ hi-hat)',fn:vDrum,attack:0,release:100,tail:1.5,octave:0}
 };
+// level trims measured so a 4-note chord peaks near -6 dB (stops distortion)
+const KB_TRIM={"piano":0.57,"brightpiano":0.57,"honky":0.62,"toypiano":0.63,"ep":0.46,"fmep":0.51,"wurly":0.79,"clav":0.83,"harpsi":1.4,"organ":0.91,"jazzorgan":0.79,"churchorgan":1.08,"rockorgan":1.05,"accordion":1.32,"lead":1.0,"squarelead":0.65,"supersaw":0.53,"synclead":0.93,"sinelead":1.03,"chip":0.91,"bass":1.04,"acid":0.72,"sub":0.65,"bass808":0.45,"wobble":0.59,"bassguitar":0.9,"pad":1.13,"sweeppad":0.77,"glasspad":1.18,"darkpad":0.99,"choir":0.7,"choiroo":0.47,"flute":1.08,"clarinet":0.83,"harmonica":0.86,"whistle":0.85,"strings":1.05,"slowstrings":1.13,"pizz":0.94,"brass":0.98,"synthbrass":1.07,"pluck":1.02,"harp":1.06,"guitar":1.06,"marimba":0.52,"vibes":0.52,"xylo":0.55,"kalimba":0.52,"steeldrum":0.5,"bells":0.6,"musicbox":0.6,"tubular":0.51,"glock":0.6,"drums":0.6};for(const[k,v]of Object.entries(KB_TRIM))if(KBP[k])KBP[k].trim=v;
+
 const kb={zoom:(()=>{try{const z=+localStorage.getItem('studio.kbZoom');if(z>0)return z}catch{}return 1})(),range:(()=>{try{const r=localStorage.getItem('studio.kbRange');if(r!==null)return+r}catch{}return innerWidth<1000?1:2})(),preset:'piano',p:{vol:0,bright:0.5,attack:0,release:250},octave:0,vel:0.8,latch:false,held:false,midiSus:false,typing:true,target:null,init:false};
 const kbPressed=new Set(),kbVoices=new Map(),kbSustained=new Set(),kbHeld=new Map(),kbPtrs=new Map();let kbNode=null,midiInit=false;
+function mkLimiter(c){const l=c.createDynamicsCompressor();l.threshold.value=-4;l.knee.value=4;l.ratio.value=20;l.attack.value=0.002;l.release.value=0.15;return l}
+const kbGain=()=>dbg(kb.p.vol)*(KBP[kb.preset]?.trim||1);
 function kbInput(){
  const t=tracks.find(x=>x.id===kb.target),sig=t?t.id+JSON.stringify(t.plugins.map(p=>[p.id,p.bypass,p.type])):'none';
  if(!kbNode||kbNode.sig!==sig){
   if(kbNode){const old=kbNode.out;setTimeout(()=>{try{old.disconnect()}catch{}},5000)}
-  const inp=ctx.createGain();inp.gain.value=dbg(kb.p.vol);let out=inp,chain=null;
-  if(t){chain=buildChain(ctx,t,true);inp.connect(chain.inp);const tg=ctx.createGain(),pn=ctx.createStereoPanner();tg.gain.value=dbg(t.vol);pn.pan.value=t.pan;chain.out.connect(tg);tg.connect(pn);out=pn}
+  const inp=ctx.createGain(),lim=mkLimiter(ctx);inp.gain.value=kbGain();inp.connect(lim);let out=lim,chain=null;
+  if(t){chain=buildChain(ctx,t,true);lim.connect(chain.inp);const tg=ctx.createGain(),pn=ctx.createStereoPanner();tg.gain.value=dbg(t.vol);pn.pan.value=t.pan;chain.out.connect(tg);tg.connect(pn);out=pn}
   out.connect(ctx.destination);kbNode={inp,out,chain,sig,tid:t?.id};
  }
  return kbNode.inp;
@@ -1429,7 +1448,7 @@ function noteOn(n,vel){
  const pre=KBP[kb.preset];let v;try{v=pre.fn(ctx,kbInput(),mtof(n),vel,ctx.currentTime,kb.p,pre.d)}catch(e){console.warn(e);return}
  kbVoices.set(n,v);kbPressed.add(n);keyEl(n)?.classList.add('on');
  if(kbRec&&playing)kbRec.open.set(n,{t:pos(),v:vel});
- if(kbVoices.size>32){const first=kbVoices.keys().next().value;noteRelease(first)}
+ if(kbVoices.size>24){const first=kbVoices.keys().next().value;noteRelease(first)}
 }
 function noteOff(n){kbPressed.delete(n);keyEl(n)?.classList.remove('on');if(!kbVoices.has(n))return;if(kb.latch||kb.held||kb.midiSus){kbSustained.add(n);return}noteRelease(n)}
 function noteRelease(n){const v=kbVoices.get(n);if(!v)return;v.stop(ctx.currentTime);kbVoices.delete(n);kbSustained.delete(n);if(!kbPressed.has(n))keyEl(n)?.classList.remove('on');
@@ -1453,7 +1472,12 @@ function renderKeys(){
 function scrollKeys(){if(kb.range){$('#kbWrap').scrollLeft=0;return}const w=$('#kbWrap'),wx=Math.round((48+12*kb.octave-24)/12)*7;w.scrollLeft=Math.max(0,wx*34-40)}
 function setOct(o){kb.octave=clamp(o,-3,3);$('#kbOct').textContent=(kb.octave>0?'+':'')+kb.octave;renderKeys();scrollKeys()}
 const kbRing=(()=>{try{return JSON.parse(localStorage.getItem('studio.kbRing')||'{}')}catch{return{}}})();
-function loadPreset(id){const pre=KBP[id];kb.preset=id;kb.p.attack=pre.attack;kb.p.release=kbRing[id]??pre.release;kb.p.bright=pre.bright??0.5;$('#kbAt').value=kb.p.attack;$('#kbRe').value=kb.p.release;$('#kbBr').value=kb.p.bright;kbOuts();setOct(pre.octave||0)}
+let userPresets=(()=>{try{return JSON.parse(localStorage.getItem('studio.presets')||'[]')}catch{return[]}})();
+function savePresetsLocal(){try{localStorage.setItem('studio.presets',JSON.stringify(userPresets))}catch{}}
+function regPreset(u){const base=KBP[u.base];if(!base)return false;KBP['u:'+u.id]={...base,cat:'My presets',name:u.name,attack:u.attack,release:u.release,bright:u.bright,vol:u.vol,vel:u.vel,octave:u.octave,base:u.base,user:true};return true}
+function kbChanged(on){const b=$('#kbSaveAs');if(b){b.classList.toggle('on',on);b.textContent=on?'Save as… (changed)':'Save as…'}const u=KBP[kb.preset]?.user;$('#kbUpd').hidden=!u;$('#kbDelP').hidden=!u;$('#kbUpd').classList.toggle('on',!!(u&&on))}
+const presetFromKb=()=>{const cur=KBP[kb.preset];return{base:cur?.user?cur.base:kb.preset,attack:kb.p.attack,release:kb.p.release,bright:kb.p.bright,vol:kb.p.vol,vel:kb.vel,octave:kb.octave}};
+function loadPreset(id){const pre=KBP[id];kb.preset=id;setTimeout(()=>{if(kbNode)kbNode.inp.gain.value=kbGain()},0);kb.p.attack=pre.attack;kb.p.release=pre.user?pre.release:(kbRing[id]??pre.release);kb.p.bright=pre.bright??0.5;if(pre.user){kb.p.vol=pre.vol??kb.p.vol;kb.vel=pre.vel??kb.vel;$('#kbVol').value=kb.p.vol;$('#kbVel').value=kb.vel;if(kbNode)kbNode.inp.gain.value=kbGain()}$('#kbAt').value=kb.p.attack;$('#kbRe').value=kb.p.release;$('#kbBr').value=kb.p.bright;kbOuts();setOct(pre.octave||0);kbChanged(false)}
 function kbOuts(){$('#kbAtO').textContent=kb.p.attack+' ms';const r=kb.p.release;$('#kbReO').textContent=r>=1000?(r/1000).toFixed(1)+' s':r+' ms'}
 function renderKbUI(){
  const sel=$('#kbTrk');if(!sel)return;
@@ -1491,7 +1515,7 @@ async function finishKb(r){
 }
 async function renderMidi(m){
  const pre=KBP[m.preset]||KBP.piano,P=m.p,tail=P.release/1000*1.6+(pre.tail||0.3),len=Math.max(0.1,m.len||0,...m.notes.map(x=>x.t+x.d))+tail;
- const oc=new OfflineAudioContext(2,Math.ceil(len*SR),SR),out=oc.createGain();out.gain.value=dbg(P.vol);out.connect(oc.destination);
+ const oc=new OfflineAudioContext(2,Math.ceil(len*SR),SR),out=oc.createGain(),lim=mkLimiter(oc);out.gain.value=dbg(P.vol)*(pre.trim||1);out.connect(lim);lim.connect(oc.destination);
  for(const x of m.notes){pre.fn(oc,out,mtof(x.n),x.v,x.t,P,pre.d).stop(x.t+x.d)}
  return withBusy('Rendering notes',set=>renderOC(oc,set));
 }
@@ -1504,10 +1528,18 @@ async function kbRerender(quant){
 }
 
 $('#kbPre').onchange=e=>{kbPanic();loadPreset(e.target.value);renderSmpUI();e.target.blur()};
-$('#kbVol').oninput=e=>{kb.p.vol=+e.target.value;if(kbNode)kbNode.inp.gain.value=dbg(kb.p.vol)};
-$('#kbBr').oninput=e=>kb.p.bright=+e.target.value;
-$('#kbAt').oninput=e=>{kb.p.attack=+e.target.value;kbOuts()};$('#kbRe').oninput=e=>{kb.p.release=+e.target.value;kbRing[kb.preset]=kb.p.release;try{localStorage.setItem('studio.kbRing',JSON.stringify(kbRing))}catch{}kbOuts()};
-$('#kbVel').oninput=e=>kb.vel=+e.target.value;
+kbChanged(false);
+$('#kbVol').oninput=e=>{kb.p.vol=+e.target.value;if(kbNode)kbNode.inp.gain.value=kbGain();kbChanged(true)};
+$('#kbBr').oninput=e=>{kb.p.bright=+e.target.value;kbChanged(true)};
+$('#kbAt').oninput=e=>{kb.p.attack=+e.target.value;kbOuts();kbChanged(true)};$('#kbRe').oninput=e=>{kb.p.release=+e.target.value;kbChanged(true);if(!KBP[kb.preset]?.user)kbRing[kb.preset]=kb.p.release;try{localStorage.setItem('studio.kbRing',JSON.stringify(kbRing))}catch{}kbOuts()};
+$('#kbVel').oninput=e=>{kb.vel=+e.target.value;kbChanged(true)};
+$('#kbSaveAs').onclick=async()=>{const cur=KBP[kb.preset],def=(cur?.user?cur.name:(cur?.name||'Sound').replace(/^My sound: /,''))+' (mine)';
+ const n=await ask({title:'Save as your own sound',body:'Name for this sound. It keeps the sound you started from plus your Attack, Brightness, Ring out, Volume, Velocity and Octave settings.',input:def,ok:'Save'});if(!n)return;
+ const u={id:Date.now().toString(36)+Math.floor(Math.random()*1e4),name:n.slice(0,40),...presetFromKb()};if(!regPreset(u))return msg('That sound can\u2019t be saved');
+ userPresets.push(u);savePresetsLocal();dirty=true;kb.preset='u:'+u.id;fillSounds();kbChanged(false);msg('Saved \u201c'+u.name+'\u201d. It is at the top of the Sound list under My presets.')};
+$('#kbUpd').onclick=()=>{const cur=KBP[kb.preset];if(!cur?.user)return;const id=kb.preset.slice(2),u=userPresets.find(x=>x.id===id);if(!u)return;Object.assign(u,presetFromKb());regPreset(u);savePresetsLocal();dirty=true;kbChanged(false);msg('Updated \u201c'+u.name+'\u201d')};
+$('#kbDelP').onclick=async()=>{const cur=KBP[kb.preset];if(!cur?.user)return;if(!await ask({title:'Delete this preset?',body:'\u201c'+cur.name+'\u201d will be removed from the Sound list. Clips you recorded with it keep their audio.',ok:'Delete',danger:true}))return;
+ const id=kb.preset.slice(2);userPresets=userPresets.filter(x=>x.id!==id);savePresetsLocal();delete KBP[kb.preset];kbPanic();loadPreset(cur.base&&KBP[cur.base]?cur.base:'piano');fillSounds();dirty=true;msg('Preset deleted')};
 $$('#p-kb input[type=range]').forEach(r=>r.addEventListener('change',()=>r.blur()));
 $$('#kbRange button').forEach(b=>b.onclick=()=>{kb.range=+b.dataset.r;try{localStorage.setItem('studio.kbRange',kb.range)}catch{}renderKeys();scrollKeys()});
 new ResizeObserver(()=>{if(kb.init&&kb.range&&!kbPtrs.size&&!kbPinch)renderKeys()}).observe($('#kbWrap'));
@@ -1559,14 +1591,14 @@ function vSamp(c,out,f,v,t,P,d){
  const s=kbSamples[d.id];if(!s)return{stop(){}};
  const src=c.createBufferSource(),lp=c.createBiquadFilter(),amp=c.createGain();
  src.buffer=s.loop?s.lbuf:s.buf;src.loop=!!s.loop;src.playbackRate.value=f/mtof(s.root);
- lp.type='lowpass';lp.frequency.value=Math.min(20000,2500*brightMul(P.bright)*2);
+ lp.type='lowpass';lp.frequency.value=Math.min(20000,20000*Math.pow(2,(P.bright-0.5)*8));
  const A=Math.max(0.003,P.attack/1000),pk=0.9*(0.3+0.7*v);amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(pk,t+A);
  src.connect(lp);lp.connect(amp);amp.connect(out);src.start(t);
  return{stop(t1){const r=Math.max(0.01,P.release/1000);holdAt(amp.gain,t1);amp.gain.setTargetAtTime(0,t1,r/4);try{src.stop(t1+r*1.6+0.05)}catch{}}};
 }
-function regSample(s){KBP['s:'+s.id]={cat:'My sounds',name:'My sound: '+s.name,fn:vSamp,attack:3,release:300,tail:0.4,d:{id:s.id},sample:true}}
+function regSample(s){KBP['s:'+s.id]={cat:'My sounds',name:'My sound: '+s.name,fn:vSamp,attack:3,release:300,tail:0.4,d:{id:s.id},sample:true,trim:0.6}}
 function fillSounds(){
- const groups={};for(const[k,p]of Object.entries(KBP))(groups[p.cat||'Other']=groups[p.cat||'Other']||[]).push([k,p]);
+ const groups={'My presets':[],'My sounds':[]};for(const[k,p]of Object.entries(KBP))(groups[p.cat||'Other']=groups[p.cat||'Other']||[]).push([k,p]);for(const g of['My presets','My sounds'])if(!groups[g].length)delete groups[g];
  const opts=Object.entries(groups).map(([g,list])=>`<optgroup label="${esc(g)}">${list.map(([k,p])=>`<option value="${esc(k)}">${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
  for(const id of['#kbPre','#rlSnd']){const el=$(id);if(!el)continue;const v=el.value;el.innerHTML=opts;if(v&&KBP[v])el.value=v}
  $('#kbPre').value=kb.preset;try{const c=rlClip();if(c&&KBP[c.midi.preset])$('#rlSnd').value=c.midi.preset}catch{}
@@ -1583,13 +1615,21 @@ function detectRoot(buf){
   if(best>0)res.push(69+12*Math.log2(sr/best/440))}
  if(!res.length)return null;res.sort((a,b)=>a-b);return Math.round(res[res.length>>1]);
 }
-async function makeSample(buf,name){
+async function makeSample(buf,name,clean){
  return withBusy('Making your sound',async()=>{
-  let ch=chans(buf).map(d=>d.slice());const L=ch[0].length;let pk=0;for(const d of ch)for(let i=0;i<L;i++){const v=Math.abs(d[i]);if(v>pk)pk=v}
-  if(pk<1e-4)return msg('That sound is silent, so no instrument was made');
-  const th=pk*0.0056,lv=i=>{let m=0;for(const d of ch){const v=Math.abs(d[i]);if(v>m)m=v}return m};
-  let a=0,b=L-1;while(a<L&&lv(a)<th)a++;while(b>a&&lv(b)<th)b--;a=Math.max(0,a-Math.round(0.01*SR));b=Math.min(L,b+Math.round(0.05*SR));
-  const g=0.89/pk;ch=ch.map(d=>{const o=d.slice(a,b);for(let i=0;i<o.length;i++)o[i]*=g;return o});
+  let ch=chans(buf).map(d=>d.slice());const L=ch[0].length;
+  {const R=Math.exp(-2*Math.PI*45/SR);ch=ch.map(d=>{const o=new Float32Array(d.length);let x1=0,y1=0;for(let i=0;i<d.length;i++){const x=d[i],y=x-x1+R*y1;x1=x;y1=y;o[i]=y}return o})}
+  const F=Math.max(64,Math.round(0.01*SR)),nF=Math.floor(L/F),fr=new Float32Array(nF);
+  for(let f=0;f<nF;f++){let m=0;for(const d of ch){let q=0;for(let i=f*F;i<(f+1)*F;i++)q+=d[i]*d[i];m=Math.max(m,Math.sqrt(q/F))}fr[f]=m}
+  const srt=[...fr].sort((x,y)=>x-y),floor=srt[Math.floor(nF*0.1)]||0,top=srt[nF-1]||0;
+  if(top<1e-4)return msg('That sound is silent, so no instrument was made');
+  const th=Math.min(top*0.5,Math.max(top*0.04,floor*3.2));
+  let f0=0,f1=nF-1;while(f0<nF&&fr[f0]<th)f0++;while(f1>f0&&fr[f1]<th)f1--;
+  if(clean){const gains=new Float32Array(nF);let gv=0;for(let f=0;f<nF;f++){const tg=fr[f]>=th?1:fr[f]<=th*0.5?0:(fr[f]-th*0.5)/(th*0.5);gv=tg>gv?gv+(tg-gv)*0.7:gv+(tg-gv)*0.2;gains[f]=gv}
+   ch.forEach(d=>{for(let f=0;f<nF;f++){const g0=gains[f],g1=f+1<nF?gains[f+1]:g0;for(let i=0;i<F;i++)d[f*F+i]*=g0+(g1-g0)*i/F}for(let i=nF*F;i<L;i++)d[i]=0})}
+  const a=Math.max(0,(f0-1)*F),b=Math.min(L,(f1+4)*F);
+  let pk=0;for(const d of ch)for(let i=a;i<b;i++){const v=Math.abs(d[i]);if(v>pk)pk=v}
+  const g=0.89/Math.max(pk,1e-6);ch=ch.map(d=>{const o=d.slice(a,b);for(let i=0;i<o.length;i++)o[i]*=g;return o});
   const n=ch[0].length,fi=Math.min(Math.round(0.003*SR),n>>2),fo=Math.min(Math.round(0.012*SR),n>>2);
   ch.forEach(d=>{for(let i=0;i<fi;i++)d[i]*=i/fi;for(let i=0;i<fo;i++)d[n-1-i]*=i/fo});
   const lch=ch.map(d=>{const o=d.slice(),X=Math.min(Math.round(0.04*SR),Math.floor(n/4));for(let i=0;i<X;i++){const w=i/X;o[n-X+i]=d[n-X+i]*(1-w)+d[i]*w}return o});
@@ -1604,9 +1644,9 @@ async function smpRecord(){
  if(inViewer())return micBlocked('viewer');
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return micBlocked('other');
  let stream;try{stream=await getMic()}catch(e){return micBlocked(micReason(e))}
- await ctx.resume();const mr=new MediaRecorder(stream),chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- mr.onstop=async()=>{smpRec=null;renderKbUI();try{const buf=await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer());await makeSample(buf,'Sound '+(Object.keys(kbSamples).length+1))}catch(e){msg('Could not read that recording')}};
- mr.start();smpRec={mr};renderKbUI();msg('Recording your sound. Sing, speak or make a noise, then press Stop.');
+ await ctx.resume();let mr;try{mr=new MediaRecorder(stream,{audioBitsPerSecond:256000})}catch{mr=new MediaRecorder(stream)}const chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};mr.onstart=()=>msg('Recording now: sing, speak or make a noise, then press Stop.');
+ mr.onstop=async()=>{smpRec=null;renderKbUI();releaseMic();try{let buf=await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer());const os=fixOneSided(chans(buf).map(d=>d.slice()));if(os.fixed)buf=fromChans(os.ch);await makeSample(buf,'Sound '+(Object.keys(kbSamples).length+1),true)}catch(e){msg('Could not read that recording')}};
+ mr.start();smpRec={mr};renderKbUI();msg('Starting the microphone… wait for “Recording now”.');
 }
 function smpFromClip(){const c=C();if(!c)return msg('Select a clip first (drag across part of it in the Editor to use just that part)');const[a,b]=range(c);makeSample(sliceBuf(c.buf,a,b),c.name)}
 function curSample(){const p=KBP[kb.preset];return p?.sample?kbSamples[p.d.id]:null}
@@ -1634,6 +1674,7 @@ function updLiveLoop(){if(!liveLoop)return;const v=vVals(),now=ctx.currentTime;l
 function stopLiveLoop(){if(!liveLoop)return;try{liveLoop.src.stop()}catch{}try{liveLoop.node.disconnect()}catch{}liveLoop=null;const btn=$('#vLoop');btn.classList.remove('on');btn.textContent='⟲ Loop live'}
 $('#vLoop').onclick=toggleLiveLoop;
 
+for(const u of userPresets)regPreset(u);
 fillSounds();
 /* ---------- piano roll ---------- */
 const RL={tool:'ptr',grid:16,pps:120,rowH:matchMedia('(pointer: coarse)').matches?22:16,sel:new Set(),drag:null,clipId:null,editing:false,lastClick:null,clipb:null,touches:new Map(),pinch:null,newLen:null,raf:0};
@@ -1686,7 +1727,7 @@ function rlBegin(c){if(RL.editing)return;pushUndo();c.midi={...c.midi,notes:c.mi
 let rlT=0;
 function rlRender(c){clearTimeout(rlT);rlT=setTimeout(async()=>{const m=c.midi;let buf;try{buf=await renderMidi(m)}catch(e){return msg('Could not render the notes')}if(c.midi!==m)return;c.buf=buf;dirty=true;if(C()===c){ev0=0;ev1=c.buf.duration}renderArr();if(!$('#p-edit').hidden)drawEditor();restart()},120)}
 function rlCommit(c){RL.editing=false;rlRender(c);rlDraw()}
-function rlPreview(c,n,v){try{ctx.resume();const pre=KBP[c.midi.preset]||KBP.piano,g=ctx.createGain(),now=ctx.currentTime;g.gain.value=dbg(c.midi.p.vol);g.connect(ctx.destination);pre.fn(ctx,g,mtof(n),v,now,c.midi.p,pre.d).stop(now+0.3);setTimeout(()=>{try{g.disconnect()}catch{}},5000)}catch{}}
+function rlPreview(c,n,v){try{ctx.resume();const pre=KBP[c.midi.preset]||KBP.piano,g=ctx.createGain(),now=ctx.currentTime;g.gain.value=dbg(c.midi.p.vol)*(pre.trim||1);g.connect(ctx.destination);pre.fn(ctx,g,mtof(n),v,now,c.midi.p,pre.d).stop(now+0.3);setTimeout(()=>{try{g.disconnect()}catch{}},5000)}catch{}}
 function rlEdit(fn,label){const c=rlClip();if(!c)return msg('Select a keyboard clip first');rlBegin(c);fn(c);rlCommit(c);if(label)msg(label)}
 const rlTargets=c=>RL.sel.size?[...RL.sel]:c.midi.notes.map((_,i)=>i);
 function rlDelSel(){const c=rlClip();if(!c||!RL.sel.size)return msg('Select notes to delete');const n=RL.sel.size;rlEdit(c=>{c.midi.notes=c.midi.notes.filter((_,i)=>!RL.sel.has(i));RL.sel.clear()},`Deleted ${n} note${n>1?'s':''}`)}
@@ -1791,6 +1832,11 @@ const GUIDES=[
   ['Open the Keyboard tab.',()=>openLow('kb'),'.tabs [data-tab=kb]'],
   ['Pick a sound from the Sound list. Sounds are grouped: pianos, organs, synths, pads, voices, strings, mallets, bells, drums and your own sounds.',()=>openLow('kb'),'#kbPre'],
   ['Shape it with Brightness, Attack and Ring out.',()=>openLow('kb'),'#kbBr']]},
+ {id:'preset',t:'Save my own custom sound',k:'save custom sound preset my own attack brightness velocity settings keep name',steps:[
+  ['Open the Keyboard tab and pick a sound to start from.',()=>openLow('kb'),'#kbPre'],
+  ['Change Attack, Brightness, Ring out, Volume or Velocity until it sounds right. The Save as button lights up.',()=>openLow('kb'),'#kbBr'],
+  ['Press “Save as…”, type a name and press Save. It appears at the top of the Sound list under My presets.',()=>openLow('kb'),'#kbSaveAs'],
+  ['Changed it again later? Press Update to save into the same preset, or Delete preset to remove it.',()=>openLow('kb'),'#kbUpd']]},
  {id:'reckeys',t:'Record what I play on the keyboard',k:'record keyboard midi play notes take',steps:[
   ['Open the Keyboard tab and choose a sound.',()=>openLow('kb'),'#kbPre'],
   ['Press “Record keyboard”. The song plays while you play along.',()=>openLow('kb'),'#kbRecB'],
@@ -1891,7 +1937,7 @@ let lastTab='edit';
 function lowCollapse(on){const l=$('.low');if(on===l.classList.contains('collapsed'))return;l.classList.toggle('collapsed',on);$('#lowToggle').textContent=on?'Show panel ▴':'Hide panel ▾';if(on){kbPanic();stopLiveLoop()}else{const cur=$('.tabs [aria-selected=true]')?.dataset.tab;if(cur)tab(cur)}}
 $('#lowToggle').onclick=()=>lowCollapse(!$('.low').classList.contains('collapsed'));
 const kbShown=()=>!$('#p-kb').hidden&&!$('.low').classList.contains('collapsed');
-function kbToggle(){if(kbShown())tab(lastTab&&lastTab!=='kb'?lastTab:'edit');else openLow('kb')}
+function kbToggle(){if(kbShown())tab(lastTab&&lastTab!=='kb'?lastTab:'edit');else openLow('kb');refreshUI()}
 
 $('#kbEdit').onclick=()=>tab('roll');
 $('#tracks').addEventListener('dblclick',e=>{const el=e.target.closest('.clip');if(!el)return;const c=findClip(+el.dataset.c);if(c?.midi){selectClip(c);tab('roll')}});
@@ -1965,6 +2011,7 @@ const ACT={
  delmarkers:()=>{if(!markers.length)return msg('No markers');pushUndo();markers=[];renderArr();renderMarkers();msg('All markers deleted')},
  clearcycle:()=>{cycle={on:false,a:0,b:0};dirty=true;syncToggles();drawRuler();restart()},
  dlapp:()=>downloadApp(),howrec:()=>howToRecord(),
+ about:()=>ask({title:'Soundwerx '+APP_VERSION,html:true,cancel:null,ok:'Close',body:`<p style="margin:0 0 10px">Version <b>${APP_VERSION}</b>, released ${APP_DATE}. If this number is lower than the newest one listed in Claude\u2019s chat or on your website, reload the page to get the update.</p><b>What\u2019s new</b><ul style="padding-left:18px;margin:6px 0 0">${CHANGES.map(([v,t])=>`<li style="margin-bottom:6px"><b>${v}</b>: ${esc(t)}</li>`).join('')}</ul>`}),
  kbtoggle:()=>kbToggle(),mysound:()=>{openLow('kb');openGuide('sample')},guide:()=>openGuide(),smprec:()=>{openLow('kb');smpRecord()},smpclip:()=>{openLow('kb');smpFromClip()},hidepanel:()=>lowCollapse(!$('.low').classList.contains('collapsed')),
  shortcuts:()=>ask({title:'Keyboard shortcuts',html:true,cancel:null,ok:'Close',body:'<table>'+SHORTCUTS.map(([k,d])=>`<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(d)}</td></tr>`).join('')+'</table>'}),
  aboutplugins:()=>ask({title:'About plugins',cancel:null,ok:'Close',body:'Every track has a chain of plugins (Plugins tab). The built-in ones include EQ, compressor, auto-tune, live pitch, reverb, delay and more. You can also write your own in JavaScript under Effects > Your own plugins, either from Web Audio nodes or as an AudioWorklet that processes every sample. Browsers cannot load VST or AU plugins.'}),
@@ -1984,7 +2031,7 @@ const MENUS=[
  ['Effects',[['Record a sound to play on the keyboard','smprec'],['Turn selected clip into a keyboard sound','smpclip'],'-',['Add opto compressor (LA-2A style)','addopto'],['Add limiter','addlim'],['Add digital delay','addddelay'],'-',['Add auto-tune','autotune'],['Add live pitch shifter','livepitch'],['Speed and pitch…','speedpitch'],['Add plugin…','addplugin'],['Your own plugins…','manageplugins'],'-',['Learn noise from selection','learn'],['Reduce noise','denoise'],['Remove hum','dehum'],'-',['Remove all plugins from track','clearplugins',null,1]]],
  ['View',[['Keyboard (on/off)','kbtoggle'],['Hide bottom panel','hidepanel'],['Piano roll','tab-roll'],['Editor','tab-edit'],['Voice FX & Auto-tune','tab-voice'],['Plugins','tab-fx'],['Mixer','tab-mix'],['Markers','tab-mk'],'-',['Waveform','wave'],['Spectral','spec'],'-',['Zoom in','zin','+'],['Zoom out','zout','−'],['Zoom to fit','zfit','F']]],
  ['Transport',[['Play / pause','play','Space'],['Stop','stop'],['Record','rec','R'],['Go to start','start','Home'],'-',['Cycle','cycle','C'],['Metronome click','metro'],['Snap to beats','snap'],['Monitor input','monitor'],['Record with FX','printfx'],'-',['Add marker','marker','M'],['Delete all markers','delmarkers',null,1],['Clear cycle area','clearcycle']]],
- ['Help',[['Guide me: type what you want to do','guide','F1'],['How to record with a microphone','howrec'],['Keyboard shortcuts','shortcuts','?'],['About plugins','aboutplugins']]]
+ ['Help',[['Guide me: type what you want to do','guide','F1'],['About Soundwerx and what\u2019s new','about'],['How to record with a microphone','howrec'],['Keyboard shortcuts','shortcuts','?'],['About plugins','aboutplugins']]]
 ];
 const ICONS={new:'<path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4"/>',open:'<path d="M2 5h6l2 2h8v10H2z"/>',save:'<path d="M3 3h11l3 3v11H3z"/><path d="M6 3v4h7V3M6 17v-5h8v5"/>',
  import:'<path d="M10 3v10M6 9l4 4 4-4M3 15v2h14v-2"/>',export:'<path d="M10 13V3M6 7l4-4 4 4M3 15v2h14v-2"/>',video:'<rect x="2" y="5" width="11" height="10" rx="1"/><path d="M13 9l5-3v8l-5-3"/>',
@@ -2065,7 +2112,10 @@ function frame(){
 function renderAll(){renderArr();drawEditor();renderFX();renderMix();renderMarkers();voiceTarget();renderKbUI();RL.editing=false;rlDraw()}
 const ro=new ResizeObserver(()=>drawEditor());ro.observe($('#edFig'));
 
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,[contenteditable]'))e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(!e.target.closest?.('input,textarea,[contenteditable]'))e.preventDefault()});
 /* ---------- start ---------- */
+$('#verChip').textContent='v'+APP_VERSION;$('#verChip').onclick=()=>run('about');
 {const unlock=()=>{ctx.resume().then(()=>{if(!$('#ban').hidden&&/keeps sound off/.test($('#banTxt').textContent))$('#ban').hidden=true}).catch(()=>{})};['pointerdown','keydown','touchend'].forEach(t=>document.addEventListener(t,unlock,true))}
 async function demo(){
  const len=Math.round(SR*5),oc=new OfflineAudioContext(1,len,SR),out=oc.createGain();out.gain.value=0.5;out.connect(oc.destination);
