@@ -4,6 +4,17 @@
 
 A recording studio that runs in your web browser. It mixes the multitrack layout of Logic Pro with the waveform editing of Adobe Audition, and needs no installation.
 
+## What's new
+
+- **1.19**: Piano and other sounds no longer distort on chords (each sound is level matched, with a safety limiter). Recorded sounds are trimmed of mic hiss and silence so they start right away and sound clearer. Long press or right click on the keys no longer opens search or look up popups. Fixed FM sounds with tremolo that could fail to play.
+- **1.18**: Version number and About box. Recordings no longer play back quieter: the microphone is released when you stop recording, and one-sided microphones are centred.
+- **1.17**: Save as: keep your own custom sounds under My presets.
+- **1.16**: 54 sounds, the Guide me window, the Keyboard on/off button, the Sampler button and Hide panel.
+- **1.15**: A Turn on sound prompt when a MIDI keyboard plays before the page is clicked.
+- **1.14**: My sounds sampler (play your voice on the keys), stereo recording, and Loop live for speed and pitch.
+- **1.13**: Input menu that remembers your choice, MIDI keyboards connect at startup, and progress bars.
+- **1.12**: Renamed to Soundwerx.
+
 ## Features
 
 - **Multitrack recording** from your microphone, in stereo when your mic supports it, with record arm, mute, solo, volume and pan on every track
